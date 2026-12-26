@@ -72,6 +72,10 @@ const SECTIONS = {
      everything under /audio/. */
   '/video/':       { name: 'Video Tools', head: 'Video', hub: 'Video Tools', noun: 'tool' },
   '/audio/':       { name: 'Audio Tools', head: 'Audio', hub: 'Audio Tools', noun: 'tool' },
+  /* Diagrams that move: a studio, a sequence diagram maker and text to
+     diagram, drawn and exported in the browser. build-architecture.js owns
+     everything under /architecture/. */
+  '/architecture/': { name: 'Architecture Tools', head: 'Architecture', hub: 'Architecture Tools', noun: 'tool' },
   '/india/':       { name: 'India' },
   /* `crumb` is the short form used as a step in a trail; `hub` is what the
      section's own page is called at the end of its trail. */

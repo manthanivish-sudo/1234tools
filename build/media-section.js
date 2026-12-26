@@ -73,6 +73,15 @@ function run(cfg) {
   const list = tools(cfg);
   const shellParts = shell();
 
+  /* a section whose tools need a lot of CSS of their own keeps it out of app.css: cfg.css, on its tool pages only */
+  const APP_CSS = '<link rel="stylesheet" href="/assets/app.css">';
+  function withCss(head) {
+    if (!cfg.css) return head;
+    if (!fs.existsSync(path.join(ROOT, cfg.css.replace(/^\/+/, '')))) throw new Error(cfg.css + ' does not exist');
+    if (head.indexOf(APP_CSS) < 0) throw new Error('no app.css link to put ' + cfg.css + ' after');
+    return head.replace(APP_CSS, APP_CSS + '\n<link rel="stylesheet" href="' + cfg.css + '">');
+  }
+
   function toolPage(t, parts, all) {
     const pathOnly = '/' + SECTION + '/' + t.slug + '/';
     const url = SITE + pathOnly;
@@ -125,7 +134,7 @@ function run(cfg) {
       ]
     }) + '</script>\n';
     const rel = SECTION + '/' + t.slug + '/index.html';
-    const html = headFor(parts, pathOnly, s.pageTitle || (s.title + ' — Free & Private | 1234Tools'), s.description, s.scripts) + ld + parts.mid + '\n' + body + parts.tail;
+    const html = withCss(headFor(parts, pathOnly, s.pageTitle || (s.title + ' — Free & Private | 1234Tools'), s.description, s.scripts)) + ld + parts.mid + '\n' + body + parts.tail;
     return footerApply(depth.apply(proof.apply(share.apply(outbound.rewrite(keepRelated(rel, keepPwa(rel, hubs.apply(sidebar.apply(html, rel), rel))), SECTION).html, rel), rel), rel), rel);
   }
 

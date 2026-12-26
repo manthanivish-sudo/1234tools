@@ -20,10 +20,13 @@
 const MAX = 8;
 
 /* One sentence under the heading: what the newest batch is for. */
-const LEDE = 'Live polls, word clouds and Q&A from the audience’s phones, and games for a quiz night, a tambola party or the classroom, shown on the TV.';
+const LEDE = 'Diagrams that move: draw or type an architecture, flow or sequence diagram and export it as a GIF, a video or a PowerPoint file.';
 
 /* Newest first. Same-day tools keep this order on the page. */
 const NEW = [
+  ['/architecture/diagram-studio/', '2026-12-25'],
+  ['/architecture/sequence-diagram/', '2026-12-25'],
+  ['/architecture/text-to-diagram/', '2026-12-25'],
   ['/live/live-presentation/', '2026-10-27'],
   ['/games/quiz-maker/', '2026-10-27'],
   ['/games/category-board/', '2026-10-27'],

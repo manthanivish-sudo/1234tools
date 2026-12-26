@@ -54,6 +54,7 @@ const ORDER = [
   ['/education/', 'i-education'],
   ['/india/', 'i-india'],
   ['/developer/', 'i-developer'],
+  ['/architecture/', 'i-architecture'],
   ['/image/', 'i-image'],
   ['/ai-image/', 'i-ai-image'],
   ['/ai-video/', 'i-ai-video'],

@@ -2286,6 +2286,151 @@ const GUIDES = [
     tools: ['/live/live-poll/', '/live/word-cloud/', '/live/audience-qa/', '/live/rating-scale/'],
     collections: ['teachers'],
     related: ['host-a-family-quiz-night']
+  },
+
+  /* ================================================================== */
+  {
+    slug: 'make-an-animated-architecture-diagram',
+    glyph: 'i-architecture',
+    name: 'How to make an animated architecture diagram',
+    title: 'How to make an animated architecture diagram — and export it as a GIF or MP4',
+    description: 'Decide the one story the diagram tells, draw a dozen boxes or fewer, choose how it moves, write a line for each step and export a GIF, MP4 or PowerPoint file.',
+    answer: 'Draw the systems as boxes and join them with connectors, choose Live flow, Build up or Walkthrough, write a short line for each step, then export a GIF, an MP4 or a PowerPoint file. The Animated Diagram Studio does all of it in the browser with no account.',
+    minutes: { first: 'half an hour', again: 'ten minutes' },
+    howLong: 'About half an hour for the first one, most of it spent deciding what to leave out. Changing an existing diagram and exporting it again takes a few minutes.',
+    before: [
+      'One question the diagram answers, such as what happens when a customer places an order.',
+      'The names of the systems involved, as the audience knows them.',
+      'Where it will be shown: a slide, a chat, a wiki page or a video. That decides the shape and the format.'
+    ],
+    steps: [
+      {
+        name: 'Choose one story',
+        body: [
+          { p: 'An animated diagram works when it follows a single path: a request, an order, an incident. Write that path as a numbered list before drawing anything. Systems that play no part in it can be left out, or greyed into a container.' }
+        ]
+      },
+      {
+        name: 'Draw the boxes and join them',
+        body: [
+          { p: 'Start from a template or a blank canvas. Add one box for each system, put related boxes inside a container, and join them in the order of your list. Label a connector only where the reader needs to know what travels along it.' },
+          { tool: '/architecture/diagram-studio/', why: 'has the shapes, containers, swimlanes and connectors, and animates and exports what you draw, without uploading it' },
+          { p: 'If the flow is mostly a chain, it can be quicker to write it as arrows first and tidy it afterwards.' },
+          { tool: '/architecture/text-to-diagram/', why: 'turns arrow lines or a Mermaid flowchart into a laid-out diagram that you can then open in the Studio' }
+        ]
+      },
+      {
+        name: 'Choose how it moves',
+        body: [
+          { ul: [
+            'Live flow: everything is on screen and the connectors move. It loops without a jump.',
+            'Build up: boxes and lines arrive step by step, with a caption for each.',
+            'Walkthrough: the whole picture stays, and each step lights up its part while the rest is dimmed.'
+          ] },
+          { p: 'For a talk or a review, Walkthrough keeps people oriented. For a wiki page or a slide left on screen, Live flow is enough.' }
+        ]
+      },
+      {
+        name: 'Write one line for each step',
+        body: [
+          { p: 'Each step has a title and a short sentence. Say what happens and why it matters, in the words the audience uses: “Payment is checked” reads better than the name of an internal service. Give a step longer if it has more to read.' }
+        ]
+      },
+      {
+        name: 'Export for where it will be seen',
+        body: [
+          { ul: [
+            'A chat, an email or a wiki: GIF. Keep the longest side modest, because a GIF grows with its size and length.',
+            'A presentation or a social post: MP4, in 16:9, square or vertical.',
+            'A web page or a README that accepts SVG: animated SVG.',
+            'A deck other people will edit: PowerPoint, which gives a moving first slide and then a slide for each step.'
+          ] },
+          { p: 'Open the file where it will be used before you send it: some programs show an animated SVG as a still picture.' }
+        ]
+      }
+    ],
+    wrong: [
+      { name: 'Too much on one canvas', text: 'Thirty boxes with every connector moving gives the eye nowhere to rest. Split it into an overview and one diagram per story.' },
+      { name: 'Movement with no order', text: 'Animation that runs everywhere at once shows direction but not sequence. Use Walkthrough when the order is the point.' },
+      { name: 'Captions that repeat the box', text: 'A step called “API” under a box called “API” adds nothing. Say what happens there.' },
+      { name: 'Losing the editable copy', text: 'A GIF cannot be edited. Save the diagram file as well, so that next month’s change is a change and not a redraw.' }
+    ],
+    faq: [
+      { q: 'Do I need design software?', a: 'No. The diagram is drawn, animated and exported in the browser.' },
+      { q: 'Which format is smallest?', a: 'An animated SVG is usually very small and an MP4 is compact for long films; a GIF is often the largest.' },
+      { q: 'Can I start from a draw.io file?', a: 'Yes, the Studio imports .drawio files. It is a conversion, so check shapes and styles afterwards.' }
+    ],
+    tools: ['/architecture/diagram-studio/', '/architecture/text-to-diagram/', '/architecture/sequence-diagram/'],
+    collections: ['architects', 'developers'],
+    related: ['turn-a-sequence-diagram-into-a-gif']
+  },
+
+  /* ================================================================== */
+  {
+    slug: 'turn-a-sequence-diagram-into-a-gif',
+    glyph: 'i-arch-sequence',
+    name: 'How to turn a sequence diagram into a GIF',
+    title: 'How to turn a sequence diagram into a GIF — from text, message by message',
+    description: 'Write or paste a sequence diagram as text, check the order by playing it, then save it as a GIF or MP4 in which the messages appear one after another.',
+    answer: 'Type the messages as lines such as Customer->Shop: Place order, or paste a Mermaid sequence diagram, play it to check the order, then choose GIF in the export panel. The Animated Sequence Diagram Maker does this in the browser.',
+    minutes: { first: 'ten minutes', again: 'two minutes' },
+    howLong: 'A few minutes if the diagram already exists as text; around ten if you are writing it from a conversation.',
+    before: [
+      'The list of participants: people, systems, services.',
+      'The messages between them in order, and the point where the flow can fail or branch.',
+      'If you have it, the existing Mermaid or sequencediagram.org text.'
+    ],
+    steps: [
+      {
+        name: 'Write or paste the text',
+        body: [
+          { p: 'One message is one line: the sender, an arrow, the receiver, a colon and the label. A dashed arrow, written -->, is usually a reply. Declare the participants at the top if you want them in a particular order.' },
+          { tool: '/architecture/sequence-diagram/', why: 'reads the text, draws the diagram and plays the messages in order' },
+          { example: {
+            caption: 'An invented shop and card provider, to show the notation.',
+            head: ['Line', 'What it draws'],
+            rows: [
+              ['Customer->Shop: Place order', 'A message from Customer to Shop'],
+              ['Shop->Bank: Take payment', 'A second participant call'],
+              ['Bank-->Shop: Approved', 'A dashed reply'],
+              ['alt card declined … end', 'A branch drawn as a block']
+            ]
+          } }
+        ]
+      },
+      {
+        name: 'Add the branch and the notes',
+        body: [
+          { p: 'Put the failure path in an alt block with else, closed by end. Use a note over one or two participants for a rule or a time limit, so the message labels stay short.' }
+        ]
+      },
+      {
+        name: 'Play it and fix the warnings',
+        body: [
+          { p: 'Press play and read along. Any line the tool cannot understand is listed with its number, so fix those before exporting.' }
+        ]
+      },
+      {
+        name: 'Export the GIF',
+        body: [
+          { p: 'In the export panel choose GIF, then the shape, the longest side and the smoothness, and press Make the GIF. A longer film is made at fewer frames a second to keep the file reasonable. For slides or social posts, MP4 keeps more colour in a smaller file.' }
+        ]
+      }
+    ],
+    wrong: [
+      { name: 'Participants in a confusing order', text: 'Lines that cross the whole picture make a diagram hard to follow. Declare participants so that the ones that talk most sit next to each other.' },
+      { name: 'Too long for one film', text: 'Forty messages make a GIF nobody waits for. Split it at a natural point, such as after sign-in.' },
+      { name: 'An unclosed block', text: 'A missing end makes a block run to the last line. The tool says which block it was.' },
+      { name: 'Small text after shrinking', text: 'A wide diagram scaled down for chat becomes unreadable. Use fewer participants or a larger longest side.' }
+    ],
+    faq: [
+      { q: 'Does the GIF loop?', a: 'Yes, it repeats for ever.' },
+      { q: 'Can I make a GIF from Mermaid?', a: 'Yes, for the common statements of sequenceDiagram. Flowcharts go to Text to Diagram instead.' },
+      { q: 'Is my diagram uploaded?', a: 'No. The text is read and the file is made in your browser.' }
+    ],
+    tools: ['/architecture/sequence-diagram/', '/architecture/text-to-diagram/'],
+    collections: ['architects', 'developers'],
+    related: ['make-an-animated-architecture-diagram']
   }
 ];
 

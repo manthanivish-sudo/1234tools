@@ -1,0 +1,42 @@
+{
+  "id": "/architecture/text-to-diagram/",
+  "name": "Text to Diagram — 1234Tools",
+  "short_name": "Text → Diagram",
+  "description": "Type arrows or paste a Mermaid flowchart and get a laid-out, animated diagram to save as GIF, MP4, SVG or PNG. Free, no sign-up, nothing uploaded. Then open it in the Studio to adjust it by hand.",
+  "start_url": "/architecture/text-to-diagram/?src=pwa",
+  "scope": "/architecture/text-to-diagram/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#06080f",
+  "background_color": "#06080f",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "graphics"
+  ],
+  "icons": [
+    {
+      "src": "/assets/pwa/i-arch-text.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/i-arch-text-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa/i-arch-text-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

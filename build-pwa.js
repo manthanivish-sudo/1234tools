@@ -142,7 +142,8 @@ const CATEGORY = {
   qr: ['utilities', 'productivity'], image: ['photo', 'utilities'],
   pdf: ['productivity', 'utilities'], text: ['productivity'], time: ['utilities'],
   utilities: ['utilities'], design: ['graphics'], 'ai-image': ['photo', 'graphics'],
-  'ai-video': ['video', 'photo'], social: ['social', 'photo'], video: ['video', 'utilities'], audio: ['music', 'utilities']
+  'ai-video': ['video', 'photo'], social: ['social', 'photo'], video: ['video', 'utilities'], audio: ['music', 'utilities'],
+  architecture: ['productivity', 'graphics']
 };
 
 function manifestFor(tool, meta) {

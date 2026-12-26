@@ -229,6 +229,29 @@ const COLLECTIONS = [
       { name: 'Device mock-ups', what: 'A screenshot in a phone or laptop frame, exported as PNG.' },
       { name: 'Image to SVG', what: 'A logo or icon traced into clean vector paths.' }
     ]
+  },
+  {
+    slug: 'architects', kind: 'role', glyph: 'i-architecture',
+    name: 'Architects and business analysts',
+    title: 'Free tools for architects and business analysts',
+    lede: 'Diagrams that move, sequence diagrams from text, and the small jobs around them: tidy JSON and SQL, test a pattern, ask a room. Free, with no account.',
+    intro: [
+      'A design review turns on whether people can follow what happens in what order. A picture that plays, request by request, does that better than a page of arrows, and it can be saved as a GIF, a video or a PowerPoint file for the people who were not in the room.',
+      'The diagram tools and the developer tools here run in your browser, so a system that is not public yet stays on your machine. The live tools are the exception: answers from phones pass through our server to reach your screen.'
+    ],
+    groups: [
+      { name: 'Diagrams that move', blurb: 'Draw it, or write it, then export it.', tools: ['/architecture/diagram-studio/', '/architecture/sequence-diagram/', '/architecture/text-to-diagram/'] },
+      { name: 'The data in the interfaces', blurb: 'Read, check and tidy what travels between systems.', tools: ['/developer/json-formatter/', '/developer/yaml-json/', '/developer/xml-formatter/', '/developer/sql-formatter/', '/developer/csv-to-json/', '/developer/jwt-decoder/', '/developer/uuid-generator/', '/developer/regex-tester/', '/developer/cron-parser/'] },
+      { name: 'Write-ups and documents', blurb: 'The notes around the picture.', tools: ['/developer/markdown-preview/', '/text/text-diff/', '/pdf/merge-pdf/', '/pdf/text-to-pdf/', '/social/video-to-gif/'] },
+      { name: 'In the workshop or the review', blurb: 'Present, and collect what the room thinks.', tools: ['/live/live-presentation/', '/live/live-poll/', '/live/audience-qa/', '/qr/qr-code-generator/'] }
+    ],
+    faq: [
+      { q: 'Can I use these for confidential system designs?', a: 'The diagram and developer tools work in your browser and do not upload what you type. Your organisation’s own rules on which websites may be used still apply. The live tools send answers through our server, so keep sensitive material out of them.' },
+      { q: 'Can I export a diagram into a slide deck?', a: 'Yes. The diagram tools export a PowerPoint file, or a GIF, MP4 or PNG to drop into your own deck.' },
+      { q: 'Do they replace an architecture repository or modelling tool?', a: 'No. They draw and animate pictures. They do not hold a model, check a notation or keep versions.' },
+      { q: 'Do I need an account?', a: 'No.' }
+    ],
+    related: ['developers', 'students', 'teachers']
   }
 ];
 
@@ -250,6 +273,7 @@ const TILES = [
   { slug: 'designers', label: 'Designers', hue: 320, picks: ['/developer/color-converter/', '/image/svg-optimizer/', '/image/color-palette-extractor/'] },
   { slug: 'accountants', label: 'Accountants', hue: 50, picks: ['/business/bank-reconciliation/', '/business/vat-return/', '/business/tally-converter/'] },
   { slug: 'freelancers', label: 'Freelancers', hue: 180, picks: ['/pdf/quotation-pdf/', '/pdf/invoice-pdf/', '/business/currency-converter/'] },
+  { slug: 'architects', label: 'Architects & analysts', hue: 210, picks: ['/architecture/diagram-studio/', '/architecture/sequence-diagram/', '/architecture/text-to-diagram/'] },
   { slug: 'developers', label: 'Developers', hue: 220, picks: ['/developer/json-formatter/', '/developer/regex-tester/', '/developer/jwt-decoder/'] },
   { slug: 'hr-payroll', label: 'HR & payroll', hue: 0, picks: ['/business/payroll-run/', '/pdf/payslip-pdf/', '/business/full-final-settlement/'] }
 ];

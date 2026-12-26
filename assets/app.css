@@ -3258,6 +3258,7 @@ h2.hub-verb::before {
    a kind of tool before it reads a name. Keyed on the link, not data-sec,
    because the section builders match these cards by their exact opening tag. */
 [data-sec="ai-video"] { --sec-h: 290; }
+[data-sec="architecture"] { --sec-h: 210; }
 .home-cats .card { --sec-l: 64%; --sec: hsl(var(--sec-h, 45) 70% var(--sec-l)); }
 [data-theme="light"] .home-cats .card { --sec-l: 36%; }
 @media (prefers-color-scheme: light) { [data-theme="system"] .home-cats .card { --sec-l: 36%; } }
@@ -3272,6 +3273,7 @@ h2.hub-verb::before {
 .home-cats .card[href="/mathematics/"] { --sec-h: 140; }
 .home-cats .card[href="/time/"] { --sec-h: 160; }
 .home-cats .card[href="/developer/"] { --sec-h: 180; }
+.home-cats .card[href="/architecture/"] { --sec-h: 210; }
 .home-cats .card[href="/conversions/"] { --sec-h: 200; }
 .home-cats .card[href="/business/"] { --sec-h: 220; }
 .home-cats .card[href="/text/"] { --sec-h: 240; }

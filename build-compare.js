@@ -233,7 +233,7 @@ function comparisonTable(c) {
   return '<section class="collection-group compare-table">\n' +
     '  <h2>Side by side</h2>\n' +
     '  <p class="group-blurb">' + them + ' rows go their way and ' + us + ' go ours, and the ones they win are printed first. ' +
-    'Nothing in the right-hand column is a claim about any particular product’s price or features — we have no way to check those, so we do not state them.</p>\n' +
+    esc(c.table.note || c.tableNote || 'Nothing in the right-hand column is a claim about any particular product’s price or features — we have no way to check those, so we do not state them.') + '</p>\n' +
     '  <div class="table-scroll"><table class="biz-table trust-table">' +
     '<thead><tr><th>What you need</th><th>' + esc(c.table.us) + '</th><th>' + esc(c.table.them) + '</th></tr></thead>' +
     '<tbody>' + rows + '</tbody></table></div>\n' +

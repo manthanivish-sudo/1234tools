@@ -1,0 +1,42 @@
+{
+  "id": "/architecture/diagram-studio/",
+  "name": "Animated Diagram Studio — 1234Tools",
+  "short_name": "Animated Diagram",
+  "description": "Draw an architecture diagram or flowchart, make it move, and export a GIF, MP4, SVG or PowerPoint. Free, no sign-up, no watermark. Drag-and-drop shapes, containers and swimlanes, with nothing uploaded.",
+  "start_url": "/architecture/diagram-studio/?src=pwa",
+  "scope": "/architecture/diagram-studio/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#06080f",
+  "background_color": "#06080f",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "graphics"
+  ],
+  "icons": [
+    {
+      "src": "/assets/pwa/i-arch-studio.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/i-arch-studio-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa/i-arch-studio-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

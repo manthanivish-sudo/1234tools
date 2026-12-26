@@ -122,7 +122,7 @@ function keywordsBySlug() {
     getElementById() { return null; }, createElement() { return { style: {}, setAttribute() {}, appendChild() {}, classList: { add() {}, remove() {} } }; },
     documentElement: { setAttribute() {}, getAttribute() { return null; }, style: {} }, body: { appendChild() {} }, head: { appendChild() {} }, fonts: { load() { return Promise.resolve(); } }
   };
-  const REGISTRIES = ['TOOLS', 'PDF_TOOLS', 'DEV_TOOLS', 'AI_TOOLS', 'IMAGE_TOOLS', 'BIZ_TOOLS', 'TEXT_TOOLS', 'EDU_TOOLS', 'AI_IMAGE_TOOLS', 'AI_VIDEO_TOOLS', 'AUDIO_TOOLS', 'VIDEO_TOOLS', 'SOCIAL_TOOLS', 'GAME_TOOLS'];
+  const REGISTRIES = ['TOOLS', 'PDF_TOOLS', 'DEV_TOOLS', 'AI_TOOLS', 'IMAGE_TOOLS', 'BIZ_TOOLS', 'TEXT_TOOLS', 'EDU_TOOLS', 'AI_IMAGE_TOOLS', 'AI_VIDEO_TOOLS', 'AUDIO_TOOLS', 'VIDEO_TOOLS', 'SOCIAL_TOOLS', 'GAME_TOOLS', 'ARCH_TOOLS'];
   const dir = path.join(ROOT, 'engine');
   for (const name of fs.readdirSync(dir)) {
     if (!/\.js$/.test(name) || /bundle|render-|vendor|^aiimg-|^finder|^qr/.test(name)) continue;

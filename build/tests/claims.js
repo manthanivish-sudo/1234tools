@@ -58,7 +58,7 @@ kit.init({ ROOT, OUT, PORT });
 const claims = [];
 const manuals = [];
 const SECTIONS = ['pdf', 'image', 'developer', 'text', 'qr',
-  'india', 'business', 'finance', 'health', 'time', 'education', 'mathematics', 'utilities', 'engineering', 'design', 'conversions', 'social', 'video', 'audio', 'games', 'live'];
+  'india', 'business', 'finance', 'health', 'time', 'education', 'mathematics', 'utilities', 'engineering', 'design', 'conversions', 'social', 'video', 'audio', 'games', 'live', 'architecture'];
 const sectionOf = (page) => page.split('/')[1];
 
 /**

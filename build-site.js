@@ -177,7 +177,7 @@ const noIndexPages = () => classified().noindex;
  */
 const SECTIONS = ['finance', 'mathematics', 'engineering', 'health', 'design',
   'utilities', 'time', 'developer', 'business', 'education', 'india', 'image',
-  'text', 'conversions', 'pdf', 'qr', 'ai-image', 'ai-video', 'social', 'video', 'audio', 'ai'];
+  'text', 'conversions', 'pdf', 'qr', 'ai-image', 'ai-video', 'social', 'video', 'audio', 'architecture', 'ai'];
 
 /**
  * The single pages that are not tools. Most change on the order of never, and
@@ -480,6 +480,7 @@ const REL_AFFINITY = {
   social:      ['ai-video', 'ai-image', 'image'],
   video:       ['ai-video', 'social', 'audio'],
   audio:       ['video', 'ai-video'],
+  architecture: ['developer', 'live'],
   finance:     ['business', 'india'],
   business:    ['finance', 'india'],
   india:       ['finance', 'business'],

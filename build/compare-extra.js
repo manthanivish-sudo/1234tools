@@ -395,9 +395,11 @@ const COMPARISONS = [
 
 /* Third batch (live and party tools) lives in build/compare-live.js. */
 const LIVE = require('./compare-live.js');
+/* Fourth batch (animated diagram tools) lives in build/compare-architecture.js. */
+const ARCH = require('./compare-architecture.js');
 
 module.exports = {
-  COMPARISONS: COMPARISONS.concat(LIVE.COMPARISONS),
-  REF: Object.assign({}, REF, LIVE.REF),
-  COMPETITORS: COMPETITORS.concat(LIVE.COMPETITORS)
+  COMPARISONS: COMPARISONS.concat(LIVE.COMPARISONS, ARCH.COMPARISONS),
+  REF: Object.assign({}, REF, LIVE.REF, ARCH.REF),
+  COMPETITORS: COMPETITORS.concat(LIVE.COMPETITORS, ARCH.COMPETITORS)
 };

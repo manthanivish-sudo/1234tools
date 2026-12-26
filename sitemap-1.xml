@@ -1347,6 +1347,9 @@
 <url><loc>https://www.1234tools.com/live/audience-qa/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/live/rating-scale/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/live/live-presentation/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://www.1234tools.com/architecture/diagram-studio/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://www.1234tools.com/architecture/sequence-diagram/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://www.1234tools.com/architecture/text-to-diagram/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/image/png-to-jpg/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/image/jpg-to-png/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/image/webp-to-jpg/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -1407,6 +1410,7 @@
 <url><loc>https://www.1234tools.com/social/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/video/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/audio/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://www.1234tools.com/architecture/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/ai/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/about/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
 <url><loc>https://www.1234tools.com/contact/</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
@@ -1428,6 +1432,7 @@
 <url><loc>https://www.1234tools.com/conversions/volume/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/compare/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/compare/capium-alternative/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://www.1234tools.com/compare/free-animated-diagram-makers/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/compare/free-audience-qa-tool/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/compare/free-classroom-quiz-game-with-phones/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.1234tools.com/compare/free-gst-software/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -1469,6 +1474,7 @@
 <url><loc>https://www.1234tools.com/guides/first-mtd-quarterly-update/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/format-json/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/host-a-family-quiz-night/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.1234tools.com/guides/make-an-animated-architecture-diagram/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/merge-pdf-files/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/plan-a-family-games-night/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/reconcile-gstr-2b/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -1476,9 +1482,11 @@
 <url><loc>https://www.1234tools.com/guides/run-a-tambola-game/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/run-payroll-india/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/split-a-pdf/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.1234tools.com/guides/turn-a-sequence-diagram-into-a-gif/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/guides/vat-return-from-spreadsheet/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/for/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/for/accountants/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.1234tools.com/for/architects/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/for/creators/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/for/designers/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.1234tools.com/for/developers/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
