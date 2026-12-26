@@ -14,7 +14,8 @@
     ['Both ways', '«Web shop» <-> Stock service', 'It goes both ways'],
     ['Question', '«Paid?» -> Dispatch: Yes\nPaid? -> Reminder: No', 'A name that ends in ? becomes a decision'],
     ['Container', '[«Private cloud»]\n  Web shop\n  Orders database', 'A box round other boxes'],
-    ['Detail', '«Web shop» (React)', 'A second, smaller line in a box']
+    ['Detail', '«Web shop» (React)', 'A second, smaller line in a box'],
+    ['Status', '«Web shop» #modifying', 'Colour a box or a line by what is changing']
   ];
   const MERMAID = [
     ['Arrow', '«A»[First step] --> B[Second step]', 'One box leads to another'],
@@ -27,15 +28,17 @@
   const CHEATS = [
     ['Plain words', [['Customer -> Web shop: orders', 'Names may have spaces; the words after the colon go on the line'], ['A --> B', 'Dashed'], ['A <-> B', 'Both ways'], ['A => B', 'Thick'], ['A -> B -> C', 'A chain'], ['A -> B, C, D', 'One to several'], ['Web shop (React)', 'A smaller second line'], ['Paid?', 'A question becomes a decision']]],
     ['Containers and extras', [['[Private cloud]', 'A container; indent the names under it'], ['title: Online order', 'The heading'], ['direction: down', 'Or: across, up, right to left'], ['# words', 'A comment, not drawn'], ['"Name, with a comma"', 'Quotes keep a name whole']]],
+    ['What is changing', [['Web shop #modifying', 'On a line of its own: the box'], ['A -> B: words #introducing', 'After an arrow: the line'], ['#removing  #config-change  #no-change', 'The other standard ones; “Status colours” sets your own']]],
     ['Mermaid: boxes', [['flowchart LR', 'First line. LR across, TD down'], ['A[Text]', 'Square box'], ['A(Text)', 'Rounded'], ['A([Text])', 'Pill'], ['A{Text}', 'Decision'], ['A[(Text)]', 'Database'], ['A((Text))', 'Circle'], ['A[[Text]]', 'Sub-process'], ['A{{Text}}', 'Hexagon'], ['A[/Text/]', 'Input or output'], ['A[One<br>Two]', 'A second line']]],
     ['Mermaid: lines', [['A --> B', 'Arrow'], ['A -->|words| B', 'With words; “A -- words --> B” too'], ['A -.-> B', 'Dashed'], ['A ==> B', 'Thick'], ['A --- B', 'No arrowhead'], ['A <--> B', 'Both ways'], ['A --> B & C', 'One to several'], ['A ---> B', 'A longer arrow'], ['subgraph Name … end', 'A container'], ['style A fill:#2457d6', 'Colour; classDef and class work too']]]
   ];
 
   const shape = (d) => { const b = K.union(d.nodes.map(K.nodeBox)); return b.w / Math.max(1, b.h); };
   function read(text, S) {
-    let r = K.parseFlow(text, { icons: S.icons, dir: S.dir || undefined });
+    const key = K.keyFrom(S.statuses);
+    let r = K.parseFlow(text, { icons: S.icons, dir: S.dir || undefined, key });
     /* nobody said which way, and across would be a ribbon: go down the page */
-    if (!S.dir && !r.said && r.doc.nodes.length > 5 && shape(r.doc) > 4.5) { const q = K.parseFlow(text, { icons: S.icons, dir: 'TB' }); if (Math.abs(Math.log(shape(q.doc) / 1.6)) < Math.abs(Math.log(shape(r.doc) / 1.6))) r = q; }
+    if (!S.dir && !r.said && r.doc.nodes.length > 5 && shape(r.doc) > 4.5) { const q = K.parseFlow(text, { icons: S.icons, dir: 'TB', key }); if (Math.abs(Math.log(shape(q.doc) / 1.6)) < Math.abs(Math.log(shape(r.doc) / 1.6))) r = q; }
     const d = r.doc; d.theme = S.theme; d.brand = S.brand; if (S.title) d.title = S.title; if (S.subtitle) d.subtitle = S.subtitle;
     d.anim = Object.assign({}, d.anim, { mode: S.mode, enter: 'rise', caption: S.caption, camera: S.camera, numbers: S.numbers, loop: 6, hold: 1.8 });
     d.edges.forEach((e) => { if (e.flow !== 'none') e.flow = S.flow; if (S.route !== 'ortho') e.route = S.route; });
@@ -50,6 +53,7 @@
       textLabel: 'Your diagram, one arrow a line', placeholder: 'Customer -> Web shop: places an order\nWeb shop -> Orders database', emptyText: 'Type an arrow such as “Customer -> Web shop: places an order”, or start from a template.',
       fileName: 'diagram', exportKind: 'flowchart', ext: 'txt', accept: '.txt,.mmd,.mermaid,.md,text/plain', inserts: INSERTS, altInserts: MERMAID, cheats: CHEATS, cheatIntro: 'Write plain lines, or a Mermaid flowchart: a first line such as “flowchart LR” switches to Mermaid.',
       defaults: { dir: '', icons: true, flow: 'dots', route: 'ortho', numbers: false, title: '', subtitle: '' }, shared: ['dir', 'icons', 'flow', 'route', 'numbers', 'title', 'subtitle'],
+      statusHint: 'End a line with # and a status: “Web shop #modifying” colours the box, “A -> B: words #introducing” colours the line.',
       read, scene: (r) => { latest = r; return K.diagramScene(r.doc); }, doc: () => latest.doc,
       marks(sc, r) { return r.doc.nodes.map((n) => ({ line: r.lines[n.id], box: K.nodeBox(n), step: sc.steps.findIndex((s) => s.items.indexOf(n.id) >= 0) })).concat(r.doc.edges.filter((e) => sc.geo.has(e.id)).map((e) => ({ line: r.lines[e.id], box: sc.byId.get(e.id).box, geo: sc.geo.get(e.id), named: !!e.text, step: sc.steps.findIndex((s) => s.items.indexOf(e.id) >= 0) }))).sort((a, b) => (b.geo ? 1 : 0) - (a.geo ? 1 : 0)); },
       tip(sc, r, ui) { const n = r.doc.nodes.length, q = n > 5 ? shape(r.doc) : 1; if (q > 5) return ['It is very wide.', 'Run it down the page', () => { ui.S.dir = 'TB'; }]; if (q < 0.22) return ['It is very tall.', 'Run it across', () => { ui.S.dir = 'LR'; }]; return null; },

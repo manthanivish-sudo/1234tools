@@ -11,7 +11,7 @@
     keywords: ['sequence diagram maker online', 'sequence diagram to gif', 'animated sequence diagram', 'mermaid sequence diagram to gif', 'mermaid to mp4', 'sequence diagram generator from text', 'uml sequence diagram', 'free sequence diagram tool no sign up'],
     glyph: 'i-arch-sequence',
     glyphSvg: '<symbol id="i-arch-sequence" viewBox="0 0 24 24">\n  <rect x="3" y="3" width="6" height="4" rx="1"/>\n  <rect x="15" y="3" width="6" height="4" rx="1"/>\n  <path d="M6 7v14M18 7v14" class="thin"/>\n  <path d="M6 11h12M15 8.8l3 2.2-3 2.2M18 17H6M9 14.8L6 17l3 2.2"/>\n</symbol>',
-    scripts: ['/engine/aiimg-core.js', '/engine/arch-core.js', '/engine/arch-layout.js', '/engine/arch-parse.js', '/engine/arch-sequence.js', '/engine/arch-templates.js', '/engine/arch-export.js', '/engine/arch-text-shell.js', '/engine/arch-sequence-diagram.js'],
+    scripts: ['/engine/aiimg-core.js', '/engine/arch-core.js', '/engine/arch-layout.js', '/engine/arch-parse.js', '/engine/arch-sequence.js', '/engine/arch-templates.js', '/engine/arch-export.js', '/engine/arch-impact.js', '/engine/arch-text-shell.js', '/engine/arch-sequence-diagram.js'],
     privacy: 'Your text is not uploaded. The diagram is drawn, animated and exported in this tab, and the text is saved in this browser so that you can come back to it. There is no account and no watermark.',
     how: [
       'Type one message a line, for example Customer->Shop: Place order, or start from a template.',
@@ -29,6 +29,7 @@
       'Use Full screen for a wide diagram.',
       'Keep message labels short. Put the detail in a note beside the step.',
       'Five or six participants stay readable on a slide; split a longer story in two.',
+      'To show what a release changes, end a line with a status: participant Payments #modifying, or A->B: text #introducing. A key is added to the picture.',
       'Declare the participants first if the order on screen matters.',
       'The text is the diagram: keep a copy in your repository and paste it back to edit it.'
     ],

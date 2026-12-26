@@ -11,7 +11,7 @@
     keywords: ['text to flowchart', 'text to diagram', 'mermaid to gif', 'mermaid to mp4', 'mermaid flowchart animated', 'animated flowchart', 'diagram from text', 'flowchart generator no sign up'],
     glyph: 'i-arch-text',
     glyphSvg: '<symbol id="i-arch-text" viewBox="0 0 24 24">\n  <path d="M3 5h8M3 9h6M3 13h8" class="thin"/>\n  <path d="M13 8h3.5a2 2 0 0 1 2 2v4"/>\n  <path d="M16.5 12l2 2.3 2-2.3"/>\n  <rect x="13" y="16" width="8" height="5" rx="1.5"/>\n</symbol>',
-    scripts: ['/engine/aiimg-core.js', '/engine/arch-core.js', '/engine/arch-layout.js', '/engine/arch-parse.js', '/engine/arch-sequence.js', '/engine/arch-templates.js', '/engine/arch-export.js', '/engine/arch-text-shell.js', '/engine/arch-text-to-diagram.js'],
+    scripts: ['/engine/aiimg-core.js', '/engine/arch-core.js', '/engine/arch-layout.js', '/engine/arch-parse.js', '/engine/arch-sequence.js', '/engine/arch-templates.js', '/engine/arch-export.js', '/engine/arch-impact.js', '/engine/arch-text-shell.js', '/engine/arch-text-to-diagram.js'],
     privacy: 'Your text is not uploaded. It is read, laid out and drawn in this tab, and saved in this browser so that you can come back to it. There is no account and no watermark.',
     how: [
       'Type the flow as arrows, such as Order -> Payment -> Dispatch, or paste a Mermaid flowchart. A name ending in ? is drawn as a decision; a heading in square brackets makes a container.',
@@ -28,6 +28,7 @@
     tips: [
       'Use Full screen for a wide diagram.',
       'One link a line is easiest to edit later.',
+      'To show what a release changes, end a line with a status: Web shop #modifying colours the box, A -> B: words #introducing colours the line. A key is added to the picture.',
       'Repeat a name exactly to join lines to the same box.',
       'If a diagram is tangled, try the other direction, or split it into two.',
       'Label a link when the reader needs to know what travels along it.'

@@ -19,7 +19,7 @@
   K.textTool = function (root, cfg) {
     const A = window.AIImg, el = A.el, io = root.querySelector('.tool-io') || root; io.textContent = '';
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const saved = (K.loadLocal && K.loadLocal(cfg.key)) || {}, S = Object.assign({ theme: 'boardroom', brand: '', mode: 'build', secs: '', caption: true, camera: false }, cfg.defaults, saved && typeof saved === 'object' ? saved : {});
+    const saved = (K.loadLocal && K.loadLocal(cfg.key)) || {}, S = Object.assign({ theme: 'boardroom', brand: '', mode: 'build', secs: '', caption: true, camera: false, statuses: '' }, cfg.defaults, saved && typeof saved === 'object' ? saved : {});
     if (typeof S.text !== 'string') S.text = cfg.templates()[0] ? cfg.templates()[0].text : cfg.sample;
     let read = { notes: [] }, scene = null, marks = [], player = null, panel = null, before = null, timer = 0, keep = 0, caretLine = 0;
 
@@ -133,10 +133,17 @@
     const camera = ui.tick('Zoom in on each step', 'camera'), caption = ui.tick('Caption under the picture', 'caption'), ticks = el('div', 'at-ticks'); ticks.append(caption, camera); if (cfg.ticks) cfg.ticks(ui).forEach((x) => ticks.append(x)); set.append(ticks);
     const more = ui.sync; ui.sync = (sc, r) => { const f = S.mode === 'flow'; secs.hidden = caption.hidden = camera.hidden = f; modeHint.textContent = (K.MODES.find((m) => m[0] === S.mode) || ['', '', ''])[2]; brand.show(); if (more) more(sc, r); };
 
+    /* the key to impacts: one set of statuses for every diagram */
+    function statuses() {
+      const d = dialog('Status colours'); d.append(el('p', 'field-hint', cfg.statusHint));
+      d.append(K.keyEditor({ get: () => K.keyFrom(S.statuses), set: (k) => { K.saveKey(k); S.statuses = ''; rebuild(); } })); d.showModal();
+    }
+    if (K.keyEditor) { const b = A.button('Status colours', 'btn-ghost at-btn', statuses); b.title = 'What is modified, introduced or removed, and in which colours'; ticks.append(b); }
+
     /* ---- files, links, templates ---- */
     /** Replace the text; the old one is one click away. */
     function load(text, what) {
-      const old = ta.value; ta.value = text; ta.scrollTop = 0; ta.setSelectionRange(0, 0); caretLine = 1; before = old; rebuild(); player.seek(0); if (!calm && player.play) player.play();
+      const old = ta.value; S.statuses = ''; ta.value = text; ta.scrollTop = 0; ta.setSelectionRange(0, 0); caretLine = 1; before = old; rebuild(); player.seek(0); if (!calm && player.play) player.play();
       if (old.trim() && old !== text) say(what, 'Put my text back', () => { load(before === null ? old : before, 'Your text is back.'); }); else say(what);
     }
     const file = el('input'); file.type = 'file'; file.accept = cfg.accept; file.hidden = true; file.addEventListener('change', () => { if (file.files[0]) open(file.files[0]); file.value = ''; });
@@ -165,7 +172,7 @@
     }
 
     /* ---- the bar, full screen, export ---- */
-    const share = tool('Share link', async () => { try { const s = Object.assign({}, S), url = await K.shareLink(cfg.kind, s); await copy(url, 'Link copied. The diagram is inside the link itself: anyone who has it can read it.' + (url.length > 8000 ? ' It is a long one, and some chat apps cut long links.' : '')); } catch (e) { say('The link could not be made: ' + e.message); } }, 'Copy a link that holds this diagram');
+    const share = tool('Share link', async () => { try { const s = Object.assign({}, S, { statuses: scene && scene.key ? JSON.stringify(K.keyFrom(S.statuses)) : '' }), url = await K.shareLink(cfg.kind, s); await copy(url, 'Link copied. The diagram is inside the link itself: anyone who has it can read it.' + (url.length > 8000 ? ' It is a long one, and some chat apps cut long links.' : '')); } catch (e) { say('The link could not be made: ' + e.message); } }, 'Copy a link that holds this diagram');
     const present = tool('Present', () => { if (!scene.items.length) return say('There is nothing to present yet.'); player.pause(); K.present(scene, {}); }, 'Full screen, one step at a time');
     const full = tool('Full screen', () => setFull(!wrap.classList.contains('at-full'))), exp = A.button('Export', 'btn-primary at-btn', () => { if (wrap.classList.contains('at-full')) { sheet.classList.toggle('is-open'); if (sheet.classList.contains('is-open')) sheet.querySelector('input:checked, button').focus(); } else { sheet.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); const r = sheet.querySelector('input:checked'); if (r) r.focus({ preventScroll: true }); } });
     full.setAttribute('aria-pressed', 'false');
@@ -184,7 +191,7 @@
 
     left.append(lab, quick, ed, probs, hint); main.append(left, right); right.append(set); wrap.append(bar, live, main, sheet, file); io.append(wrap);
     ta.value = S.text; caretLine = 0;
-    const ready = K.ready().then(async () => { const got = K.readLink ? await K.readLink(cfg.kind) : null; if (got && typeof got.text === 'string') { const mine = S.text, keepMine = saved && saved.text; ['theme', 'brand', 'mode', 'secs', 'caption', 'camera'].concat(cfg.shared).forEach((k) => { if (got[k] !== undefined && typeof got[k] !== 'object') S[k] = got[k]; }); if (!K.THEMES[S.theme]) S.theme = 'boardroom'; refill(); ta.value = got.text.slice(0, 200000); rebuild(); if (keepMine) say('This diagram came with the link.', 'Open my own text instead', () => load(mine, 'Your text is back.')); else say('This diagram came with the link.'); } else rebuild(); });
+    const ready = K.ready().then(async () => { const got = K.readLink ? await K.readLink(cfg.kind) : null; if (got && typeof got.text === 'string') { const mine = S.text, keepMine = saved && saved.text; ['theme', 'brand', 'mode', 'secs', 'caption', 'camera', 'statuses'].concat(cfg.shared).forEach((k) => { if (got[k] !== undefined && typeof got[k] !== 'object') S[k] = got[k]; }); if (!K.THEMES[S.theme]) S.theme = 'boardroom'; refill(); ta.value = got.text.slice(0, 200000); rebuild(); if (keepMine) say('This diagram came with the link.', 'Open my own text instead', () => load(mine, 'Your text is back.')); else say('This diagram came with the link.'); } else rebuild(); });
     /* a link brings its own settings: show them in the controls */
     function refill() { set.querySelectorAll('[data-key]').forEach((c) => { const v = S[c.dataset.key]; if (c.type === 'checkbox') c.checked = !!v; else c.value = v === undefined || v === null ? '' : v; }); }
     root.atTool = { S, load, rebuild, setFull, ready, get scene() { return scene; }, get read() { return read; }, get player() { return player; }, get marks() { return marks; }, ta };

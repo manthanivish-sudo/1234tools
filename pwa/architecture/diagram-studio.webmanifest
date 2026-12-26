@@ -2,7 +2,7 @@
   "id": "/architecture/diagram-studio/",
   "name": "Animated Diagram Studio — 1234Tools",
   "short_name": "Animated Diagram",
-  "description": "Draw an architecture diagram or flowchart, make it move, and export a GIF, MP4, SVG or PowerPoint. Free, no sign-up, no watermark. Drag-and-drop shapes, containers and swimlanes, with nothing uploaded.",
+  "description": "Draw an architecture diagram or flowchart, make it move, and export a GIF, MP4, SVG or PowerPoint. Free, with no sign-up. Drag-and-drop shapes, containers and swimlanes, with nothing uploaded.",
   "start_url": "/architecture/diagram-studio/?src=pwa",
   "scope": "/architecture/diagram-studio/",
   "display": "standalone",

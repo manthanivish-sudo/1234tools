@@ -183,7 +183,10 @@
       const h = L.length ? L.length * 36 + M.length * 22 : 30;
       return { x: a.x, y: a.y - h - 26, w: a.w, h, L, M };
     }
-    function everything() { const b = scene().bounds, t = titleBox(); return S.doc.nodes.length ? K.union([b, { x: t.x, y: t.y, w: Math.min(t.w, b.w), h: t.h }]) : { x: 0, y: 0, w: 700, h: 400 }; }
+    /* the key to impacts, under the drawing: [what to paint, x, y], or null */
+    function keyAt() { const sc = scene(), b = sc.bounds, L = K.legend(sc, Math.max(b.w, 560)); return L && { L, x: b.x, y: b.y + b.h + 28 }; }
+    function paintKey(p) { const k = keyAt(); if (k) k.L.draw(p, k.x, k.y); }
+    function everything() { const b = scene().bounds, t = titleBox(), k = keyAt(); return S.doc.nodes.length ? K.union([b, { x: t.x, y: t.y, w: Math.min(t.w, b.w), h: t.h }].concat(k ? [{ x: k.x, y: k.y, w: k.L.w, h: k.L.h }] : [])) : { x: 0, y: 0, w: 700, h: 400 }; }
 
     /* ---------------------------------------------------------------- */
     /* view                                                             */
@@ -244,7 +247,7 @@
       const a = L1.getContext('2d'), b = L2.getContext('2d');
       backdrop(a, th, S.grid); worldTf(a); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, w, h); worldTf(b);
       const pa = K.canvasPainter(a), pb = K.canvasPainter(b), x0 = -S.x / S.s - 20, y0 = -S.y / S.s - 20, x1 = x0 + S.W / S.s + 40, y1 = y0 + S.H / S.s + 40;
-      paintTitle(pa, th, !S.drag);
+      paintTitle(pa, th, !S.drag); paintKey(pa);
       for (const it of sc.items) {
         const o = it.box; if (!it.edge && (o.x > x1 || o.y > y1 || o.x + o.w < x0 || o.y + o.h < y0)) continue;
         it.draw(it.edge || groups.has(it.id) ? pa : pb, 1);
@@ -256,7 +259,7 @@
       const c = ui.ctx, th = theme();
       if (S.playing || S.preview) {
         const sc = playScene(); backdrop(c, th, S.grid && !S.playing); worldTf(c);
-        const p = K.canvasPainter(c); paintTitle(p, th, false); K.paintScene(p, sc, S.t, sc.mode === 'flow' ? S.ft % sc.dur : S.t);
+        const p = K.canvasPainter(c); paintTitle(p, th, false); paintKey(p); K.paintScene(p, sc, S.t, sc.mode === 'flow' ? S.ft % sc.dur : S.t);
       } else {
         if (S.stale) bake();
         c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(L1, 0, 0); worldTf(c);
@@ -399,7 +402,7 @@
       });
       S.hover = null; pick([]); story(); if (kept) say('Container removed. What was in it stays.');
     }
-    function payload() { const ids = inside(S.sel), n = S.doc.nodes.filter((x) => ids.has(x.id)); return { app: '1234tools-arch', nodes: n, edges: S.doc.edges.filter((e) => (S.sel.has(e.id) || ids.has(e.id)) && ids.has(e.from) && ids.has(e.to) || (ids.has(e.from) && ids.has(e.to))) }; }
+    function payload() { const ids = inside(S.sel), n = S.doc.nodes.filter((x) => ids.has(x.id)); return { app: '1234tools-arch', key: S.doc.key, nodes: n, edges: S.doc.edges.filter((e) => (S.sel.has(e.id) || ids.has(e.id)) && ids.has(e.from) && ids.has(e.to) || (ids.has(e.from) && ids.has(e.to))) }; }
     function insert(raw, at, off) {
       const d = K.normalise(raw), map = new Map(); if (!d.nodes.length) return false;
       d.nodes.forEach((n) => map.set(n.id, K.uid(n.type === 'group' ? 'g' : 'n')));
@@ -407,7 +410,7 @@
       const same = new Map(raw.nodes.map((n) => [n.id, n.parent]));
       d.nodes.forEach((n) => { const old = n.id; n.id = map.get(old); n.x += dx; n.y += dy; if (n.parent) n.parent = map.get(n.parent); else if (!at && node(same.get(old))) n.parent = same.get(old); K.fit(n); });
       d.edges.forEach((e) => { e.id = K.uid('e'); e.from = map.get(e.from); e.to = map.get(e.to); });
-      change(null, (doc) => { doc.nodes = d.nodes.filter((n) => n.type === 'group').concat(doc.nodes, d.nodes.filter((n) => n.type !== 'group')); doc.edges = doc.edges.concat(d.edges); });
+      change(null, (doc) => { if (d.key) { if (!doc.key) doc.key = d.key; else for (const i of d.key.items) if (doc.key.items.length < 12 && !doc.key.items.some((x) => x.id === i.id) && d.nodes.concat(d.edges).some((o) => o.impact === i.id)) doc.key.items.push(i); } doc.nodes = d.nodes.filter((n) => n.type === 'group').concat(doc.nodes, d.nodes.filter((n) => n.type !== 'group')); doc.edges = doc.edges.concat(d.edges); });
       pick(tops(d.nodes).map((n) => n.id)); return true;
     }
     function duplicate() { if (selNodes().length) insert(payload(), null, 30); }
@@ -460,9 +463,9 @@
       else if (o.type === 'group') { size = o.size || 14; wt = 700; if (o.shape === 'lane') { x = o.x + 10; w = 108; cy = o.y + o.h / 2; } else if (o.shape === 'lanev') { x = o.x + 10; w = o.w - 20; cy = o.y + 20; } else { al = 'left'; x = o.x + 16 + (o.icon ? 28 : 0); w = Math.min(340, o.w - 30); cy = o.y + 21; } }
       else if (o.type === 'text') { x = o.x; w = o.w; y = o.y; size = o.size || 18; al = o.align || 'left'; wt = o.bold === false ? 400 : 700; }
       else {
-        const n = Object.assign({}, o, { text: ta.value || 'x' }), T = K.nodeText(n), c = K.colour(o.color, th); size = T.size;
+        const n = Object.assign({}, o, { text: ta.value || 'x' }), T = K.nodeText(n), wn = K.wear(o, S.doc.key, th), c = K.colour(wn.color, th); size = T.size;
         if (T.s.label) { w = Math.max(T.w, 120); x = o.x + o.w / 2 - w / 2; y = o.shape === 'icon' ? o.y + Math.min(o.w, o.h - 42, 64) + 8 : o.shape === 'actor' ? o.y + 2 + Math.min(o.w * 0.19, 17) * 4.3 + 8 : o.y + o.h + 7; }
-        else { ed.h = Math.max(o.h, Math.ceil(T.need / 2) * 2); const U = K.nodeText(Object.assign(n, { h: ed.h })); x = U.x; w = U.w; cy = U.y + U.h / 2 + (U.ic && !U.left ? U.ic / 2 + 3 : 0); al = U.align; if (o.fill === 'solid') ink = K.inkOn(c); }
+        else { ed.h = Math.max(o.h, Math.ceil(T.need / 2) * 2); const U = K.nodeText(Object.assign(n, { h: ed.h })); x = U.x; w = U.w; cy = U.y + U.h / 2 + (U.ic && !U.left ? U.ic / 2 + 3 : 0); al = U.align; if (wn.fill === 'solid') ink = K.inkOn(c); }
       }
       const px = size * S.s, [sx] = toScreen(x, 0), st = ta.style;
       st.fontSize = px + 'px'; st.width = Math.max(40, w * S.s) + 'px'; st.left = sx + 'px'; st.textAlign = al; st.color = ink; st.background = bg; st.fontWeight = wt; st.lineHeight = o && !isEdge(o) && o.type === 'text' ? 1.3 : 1.28; st.fontFamily = o ? '' : 'var(--font-head)'; st.caretColor = ink; st.outline = !o || isEdge(o) || o.type === 'group' ? '2px solid ' + th.accent : 'none';
@@ -865,6 +868,19 @@
     const headLine = (icon, t, s) => { const h = el('div', 'ad-ih'); h.append(svg(icon, 18), el('strong', null, t)); if (s) h.appendChild(el('small', null, s)); return h; };
     const acts = (N) => bar(ib('copy', 'Duplicate', '', duplicate), N.length ? ib('up', 'Forward', '', () => order(1), { title: 'Bring forward (Ctrl + ])' }) : null, N.length ? ib('down', 'Back', '', () => order(-1), { title: 'Send back (Ctrl + [)' }) : null, ib('trash', 'Delete', 'is-bad', remove));
     I.up = 'M6 14.500l6-6 6 6';
+    /* ---- the key to impacts ---- */
+    /** Give the selection a status ('' takes it away). The first one brings the key kept in this browser. */
+    function setImpact(id) { const ids = new Set(S.sel); change(null, (d) => { if (id && !d.key) d.key = K.loadKey(); for (const o of d.nodes.concat(d.edges)) if (ids.has(o.id) && o.type !== 'text') { if (id) o.impact = id; else delete o.impact; if (o.from === undefined) K.fit(o); } }); inspector(); }
+    function impactSec(list) {
+      const key = S.doc.key || K.loadKey(), now = same(list, 'impact', ''), c = el('div', 'ad-chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Impact');
+      const chip = (id, name, it) => { const b = el('button', 'ad-chipb ad-im'); b.type = 'button'; b.dataset.k = 'impact' + id; b.setAttribute('aria-pressed', String(now === id)); if (it) { const q = el('i'); q.style.background = it.fill; q.style.borderColor = it.line; b.append(q); } b.append(name); b.addEventListener('click', () => setImpact(id)); c.appendChild(b); };
+      chip('', 'None'); key.items.forEach((i) => chip(i.id, i.name, i));
+      return sec('Impact', c, bar(ib('style', 'Edit the statuses and colours', '', editKey)));
+    }
+    function editKey() {
+      dialog('Key to impacts', K.keyEditor({ get: () => S.doc.key || K.loadKey(), set: (k) => { K.saveKey(k); change('key', (d) => { d.key = k; const on = new Set(k.items.map((i) => i.id)); for (const o of d.nodes.concat(d.edges)) if (o.impact && !on.has(o.impact)) delete o.impact; }); inspector(); } }));
+    }
+    function impactStory() { const l = K.impactSteps(S.doc); if (!l.length) return say('Give some boxes or lines a status first.'); showAll(); change(null, (d) => { d.steps = l; if (d.anim.mode === 'flow') d.anim.mode = 'walk'; }); S.step = null; S.t = 0; story(); inspector(); say('One step for each status. Undo brings the old steps back.'); }
     function nodePanel(p, n) {
       const set = (k, off) => (v) => setAll('nodes', k, v, off), isN = n.type === 'node', isG = n.type === 'group';
       p.appendChild(headLine(isG ? I.group : n.type === 'text' ? I.text : I.box, isG ? 'Container' : n.type === 'text' ? 'Words' : K.SHAPES[n.shape].name));
@@ -872,8 +888,9 @@
       if (n.type !== 'text') main.appendChild(row(isG ? 'Second line' : 'Technology or role', txt(n.sub, set('sub'), { ph: isG ? 'e.g. eu-west-2' : 'e.g. Java, REST' })));
       if (isN && !n.icon && !n.img && !DEFAULT_NAMES.has(n.text)) { const g = K.guessIcon(n.text); if (g) { const b = el('button', 'ad-sug'); b.type = 'button'; b.append(iconSvg(g, 20), el('span', null, 'Use the “' + iconName(g) + '” icon?')); b.addEventListener('click', () => { change(null, () => { n.icon = g; K.fit(n); }); inspector(); }); main.appendChild(b); } }
       p.appendChild(main);
-      const col = sec('Look', lab('Colour', colours('Colour', n.color, set('color'))));
-      if (isN) col.appendChild(lab('Fill', seg('Fill', [['soft', 'Soft'], ['solid', 'Solid'], ['outline', 'Outline']], n.fill || 'soft', set('fill', 'soft'))));
+      if (n.type !== 'text') p.appendChild(impactSec([n]));
+      const col = sec('Look', n.impact ? el('p', 'ad-tip', 'The status gives the colours. Choose None to pick your own.') : lab('Colour', colours('Colour', n.color, set('color'))));
+      if (isN && !n.impact) col.appendChild(lab('Fill', seg('Fill', [['soft', 'Soft'], ['solid', 'Solid'], ['outline', 'Outline']], n.fill || 'soft', set('fill', 'soft'))));
       if (isG) col.appendChild(row('Kind', pickList(Object.keys(K.GROUPS).map((k) => [k, K.GROUPS[k].name]), n.shape, set('shape'))));
       if (n.type === 'text') col.appendChild(bar(chk('Bold', n.bold !== false, (v) => setAll('nodes', 'bold', v, true)), chk('Centred', n.align === 'center', (v) => setAll('nodes', 'align', v ? 'center' : undefined))));
       const sz = isG ? 14 : n.type === 'text' ? 18 : 15; col.appendChild(row('Text size', slider(9, n.type === 'text' ? 60 : 32, 1, n.size || sz, (v) => v + ' px', set('size', sz)))); p.appendChild(col);
@@ -900,11 +917,11 @@
     function edgeLook(E) {
       const set = (k, off) => (v) => setAll('edges', k, v, off), heads = K.HEADS;
       return [sec('Movement', row('What moves', pickList(K.FLOWS, same(E, 'flow', 'dots'), later((v) => { setAll('edges', 'flow', v); S.motion = true; clock(true); }))), same(E, 'flow', 'dots') === 'none' ? null : lab('Direction', seg('Direction', [[0, 'Forward'], [1, 'Back'], [2, 'Both']], same(E, 'rev', 0), set('rev', 0))), same(E, 'flow', 'dots') === 'none' ? null : row('Speed', slider(0.25, 3, 0.25, same(E, 'speed', 1) || 1, (v) => v + '×', set('speed', 1)))),
-        sec('Line', lab('Colour', colours('Colour', same(E, 'color'), set('color'), true)), lab('Style', seg('Line style', LINES, same(E, 'line', 'solid'), set('line', 'solid'))), lab('Route', seg('Route', ROUTES, same(E, 'route', 'ortho'), set('route', 'ortho'))), row('Width', slider(1, 6, 0.5, same(E, 'width', 2) || 2, (v) => v + ' px', set('width', 2))),
+        sec('Line', E.every((e) => e.impact) ? el('p', 'ad-tip', 'The status gives the colour. Choose None to pick your own.') : lab('Colour', colours('Colour', same(E, 'color'), set('color'), true)), lab('Style', seg('Line style', LINES, same(E, 'line', 'solid'), set('line', 'solid'))), lab('Route', seg('Route', ROUTES, same(E, 'route', 'ortho'), set('route', 'ortho'))), row('Width', slider(1, 6, 0.5, same(E, 'width', 2) || 2, (v) => v + ' px', set('width', 2))),
           row('Start', pickList(heads, same(E, 'a0', 'none'), set('a0', 'none'))), row('End', pickList(heads, same(E, 'a1', 'arrow'), set('a1', 'arrow'))))];
     }
     function edgePanel(p, e) {
-      p.appendChild(headLine(I.next, 'Connector', nameOf(e))); p.appendChild(sec('', row('Label', txt(e.text, (v) => setAll('edges', 'text', v), { ph: 'What goes along it, and how' }))));
+      p.appendChild(headLine(I.next, 'Connector', nameOf(e))); p.appendChild(sec('', row('Label', txt(e.text, (v) => setAll('edges', 'text', v), { ph: 'What goes along it, and how' })))); p.appendChild(impactSec([e]));
       edgeLook([e]).forEach((s) => p.appendChild(s));
       p.appendChild(sec('Ends', bar(ib('swap', 'Swap direction', '', () => { change(null, () => { [e.from, e.to] = [e.to, e.from]; [e.fs, e.ts] = [e.ts, e.fs]; if (!e.fs) delete e.fs; if (!e.ts) delete e.ts; if (e.lp !== undefined) e.lp = 1 - e.lp; }); inspector(); }), e.fs || e.ts || e.lp !== undefined ? ib('wand', 'Automatic sides', '', () => { change(null, () => { delete e.fs; delete e.ts; delete e.lp; }); inspector(); }, { title: 'Let the tool choose the sides and the place of the label' }) : null)));
       p.appendChild(sec('', acts([])));
@@ -912,7 +929,8 @@
     function manyPanel(p, N, E) {
       p.appendChild(headLine(I.multi, many(N.length + E.length, 'item') + ' selected', [N.length && many(N.length, 'box', 'boxes'), E.length && many(E.length, 'connector')].filter(Boolean).join(', ')));
       const T = tops(N); if (T.length > 1) { const g = el('div', 'ad-al'); [['al', 'Align left'], ['ac', 'Align centres'], ['ar', 'Align right'], ['at', 'Align tops'], ['am', 'Align middles'], ['ab', 'Align bottoms'], ['dh', 'Space out evenly, across'], ['dv', 'Space out evenly, down']].forEach(([k, t]) => { const b = ib(k, t, 'is-ic', () => align(k)); b.dataset.k = k; if (k[0] === 'd') b.disabled = T.length < 3; g.appendChild(b); }); p.appendChild(sec('Line up', g, bar(ib('group', 'Put in a container', '', () => add({ type: 'group', shape: 'area', text: 'Container' }, null, { edit: true }))))); }
-      const B = N.filter((n) => n.type === 'node'); if (N.length) { const s = sec('Boxes', lab('Colour', colours('Colour', same(N, 'color'), (v) => setAll('nodes', 'color', v)))); if (B.length) s.appendChild(lab('Fill', seg('Fill', [['soft', 'Soft'], ['solid', 'Solid'], ['outline', 'Outline']], same(B, 'fill', 'soft'), (v) => setAll('nodes', 'fill', v, 'soft')))); if (B.length) s.appendChild(row('Text size', slider(9, 32, 1, same(B, 'size', 15) || 15, (v) => v + ' px', (v) => setAll('nodes', 'size', v)))); p.appendChild(s); }
+      const I0 = N.filter((n) => n.type !== 'text').concat(E); if (I0.length) p.appendChild(impactSec(I0));
+      const B = N.filter((n) => n.type === 'node'); if (N.length) { const worn = N.every((n) => n.impact), s = sec('Boxes', worn ? el('p', 'ad-tip', 'The status gives the colours. Choose None to pick your own.') : lab('Colour', colours('Colour', same(N, 'color'), (v) => setAll('nodes', 'color', v)))); if (B.length && !worn) s.appendChild(lab('Fill', seg('Fill', [['soft', 'Soft'], ['solid', 'Solid'], ['outline', 'Outline']], same(B, 'fill', 'soft'), (v) => setAll('nodes', 'fill', v, 'soft')))); if (B.length) s.appendChild(row('Text size', slider(9, 32, 1, same(B, 'size', 15) || 15, (v) => v + ' px', (v) => setAll('nodes', 'size', v)))); p.appendChild(s); }
       if (E.length) edgeLook(E).forEach((s) => p.appendChild(s));
       p.appendChild(sec('Story', bar(ib('plus', 'Add a step from the selection', '', addStep)))); p.appendChild(sec('', acts(N)));
     }
@@ -930,6 +948,7 @@
       for (const k of Object.keys(K.THEMES)) { const t = K.THEMES[k], b = el('button', 'ad-theme'); b.type = 'button'; b.dataset.k = 'theme' + k; b.setAttribute('aria-pressed', String(d.theme === k)); const s = el('span', 'ad-thp'); s.style.background = t.bg; t.pal.slice(0, 4).forEach((c) => { const q = el('i'); q.style.background = c; s.appendChild(q); }); b.append(s, el('span', null, t.name)); b.addEventListener('click', () => { set('theme')(k); inspector(); caption(true); }); g.appendChild(b); }
       const br = el('div', 'ad-brand'), i = el('input'); i.type = 'color'; i.value = d.brand || theme().accent; i.id = 'ad-brand'; i.dataset.k = 'brand'; i.addEventListener('input', () => { set('brand')(i.value); if (!br.querySelector('button')) br.appendChild(clr); }); const clr = ib('close', 'Use the theme’s own colour', 'is-ic', () => { set('brand')(''); inspector(); }); const bl = el('label', null, 'Brand colour'); bl.htmlFor = 'ad-brand'; br.append(bl, i); if (d.brand) br.appendChild(clr);
       p.appendChild(sec('Look', g, br, el('p', 'ad-tip', 'The brand colour replaces the first colour of the theme everywhere it is used.')));
+      p.appendChild(sec('Key to impacts', el('p', 'ad-tip', 'Select boxes or lines and choose Impact to show what is removed, modified, introduced or unchanged. The colours are yours to set, once for all your diagrams.'), bar(ib('style', 'Statuses and colours', '', editKey), ib('film', 'Tell it status by status', '', impactStory))));
       if (K.layout) p.appendChild(sec('Direction', lab('Reads', seg('Reads', [['LR', 'Left to right'], ['TB', 'Top to bottom']], d.dir || 'LR', set('dir'))), bar(ib('tidy', 'Tidy up', '', () => tidy(S.doc.dir || 'LR')))));
       const rv = el('div', 'ad-review'); rv.setAttribute('aria-live', 'polite'); const run = ib('check', S.checked ? 'Check again' : 'Check the diagram', 'is-wide', () => { S.checked = true; review(rv); run.querySelector('.ad-bl').textContent = 'Check again'; }); run.dataset.k = 'check'; p.appendChild(sec('Review', el('p', 'ad-tip', 'Looks for what a reviewer would ask about first.'), run, rv)); if (S.checked) review(rv);
     }
@@ -1001,12 +1020,12 @@
       if (!raw || !raw.nodes || !raw.nodes.length) throw new Error('No boxes were found in it.');
       loadDoc(raw, (name ? '“' + name + '” opened' : 'Drawn') + ': ' + many(raw.nodes.length, 'box', 'boxes') + (notes.length ? ', ' + many(notes.length, 'line') + ' not understood' : '') + '. Undo brings your last drawing back.'); return notes;
     }
-    async function openFile(f, at) { if (/^image\//.test(f.type) && !/xml/.test(f.type) || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)) return addPicture(f, at); try { await openText(await f.text(), f.name); if (ui.dlg.open) ui.dlg.close(); } catch (e) { if (ui.dlg.open && ui.imp) { ui.imp.textContent = e.message; ui.imp.hidden = false; } else say(f.name + ': ' + e.message, 'bad'); } }
+    async function openFile(f, at) { if (/^image\//.test(f.type) && !/xml/.test(f.type) || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)) { const d = K.takeInside && /png|svg/i.test(f.type + f.name) ? await K.takeInside(f) : null; if (!d) return addPicture(f, at); loadDoc(d, '“' + f.name + '” held a diagram, and it is open. Undo brings your last drawing back.'); if (ui.dlg.open) ui.dlg.close(); return; } try { await openText(await f.text(), f.name); if (ui.dlg.open) ui.dlg.close(); } catch (e) { if (ui.dlg.open && ui.imp) { ui.imp.textContent = e.message; ui.imp.hidden = false; } else say(f.name + ': ' + e.message, 'bad'); } }
     function importer() {
       const w = el('div', 'ad-imp'), ta = el('textarea', 'ad-in'); ta.rows = 9; ta.spellcheck = false; ta.placeholder = 'flowchart LR\n  Shop[Web shop] -->|Places order| API(Order API)\n  API --> DB[(Orders)]'; ta.setAttribute('aria-label', 'Diagram text');
       const f = ib('open', 'Choose a file', 'is-main', () => pickFile('.json,.drawio,.xml,.mmd,.mermaid,.txt,.md,image/*', openFile)); ui.imp = el('p', 'ad-err'); ui.imp.hidden = true; ui.imp.setAttribute('role', 'alert');
       const go1 = ib('check', 'Draw it', 'is-main', async () => { try { const n = await openText(ta.value); if (n.length) { ui.imp.hidden = false; ui.imp.textContent = 'Drawn, but not understood: ' + n.slice(0, 4).map((x) => 'line ' + x.line + ', ' + x.message).join('; '); } else ui.dlg.close(); } catch (e) { ui.imp.textContent = e.message; ui.imp.hidden = false; } });
-      w.append(el('p', null, 'Open a file saved here (.json)' + (K.fromDrawio ? ', a draw.io file (.drawio or .xml)' : '') + ' or a text file with a Mermaid flowchart. It is read in this browser and not uploaded. You can also drop it on the canvas.'), bar(f)); if (K.parseFlow) w.append(el('h3', null, 'Or paste Mermaid text'), ta, bar(go1)); w.appendChild(ui.imp); dialog('Open or import', w);
+      w.append(el('p', null, 'Open a file saved here (.json)' + (K.fromDrawio ? ', a draw.io file (.drawio or .xml), a PNG or SVG that was saved here with the diagram inside' : '') + ', or a text file with a Mermaid flowchart. Any other picture is added to the drawing as a picture. It is read in this browser and not uploaded. You can also drop it on the canvas.'), bar(f)); if (K.parseFlow) w.append(el('h3', null, 'Or paste Mermaid text'), ta, bar(go1)); w.appendChild(ui.imp); dialog('Open or import', w);
     }
     function exporter() { if (!S.doc.nodes.length) return say('There is nothing to export yet.'); dialog('Export', K.exportPanel({ getScene: () => K.diagramScene(S.doc), getName: () => (S.doc.title || 'diagram').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'diagram', getDoc: () => S.doc, kind: 'diagram' }), 'is-side'); }
     async function share() {
@@ -1041,7 +1060,7 @@
       const o = only(), on = S.size === 's' && S.sel.size && !S.sheet && !S.playing; ui.ctx1.hidden = !on; if (!on) return; ui.ctx1.replaceChildren(); const put = (...a) => ui.ctx1.appendChild(ib(...a));
       if (o) put('edit', 'Text', '', () => startEdit(o.id)); if (o && o.type === 'node') put('next', 'Next', '', () => addNext(o, null, null, { edit: true })); if (selNodes().length) put('copy', 'Copy', '', duplicate, { title: 'Duplicate' }); const m = ib('multi', 'Several', '', () => { S.multi = !S.multi; ctxbar(); say(S.multi ? 'Tap more boxes to add them.' : 'One at a time again.'); }); m.setAttribute('aria-pressed', String(S.multi)); ui.ctx1.appendChild(m); put('style', 'Style', '', () => sheet('style')); put('trash', 'Delete', 'is-bad', remove);
     }
-    function fresh() { closeEdit(false); stopPlay(); const keep = { theme: S.doc.theme, brand: S.doc.brand }; change(null, () => { S.doc = Object.assign(K.blank(), keep); }); S.step = null; S.titleAt = null; pick([]); fit(false); story(); say('A new, empty drawing. Undo brings the last one back.'); }
+    function fresh() { closeEdit(false); stopPlay(); const keep = { theme: S.doc.theme, brand: S.doc.brand }; if (S.doc.key) keep.key = S.doc.key; change(null, () => { S.doc = Object.assign(K.blank(), keep); }); S.step = null; S.titleAt = null; pick([]); fit(false); story(); say('A new, empty drawing. Undo brings the last one back.'); }
 
     function build() {
       const R = ui.root = el('div', 'ad'); R.setAttribute('role', 'group'); R.setAttribute('aria-label', 'Animated Diagram Studio'); const top = el('div', 'ad-top'); top.setAttribute('role', 'toolbar'); top.setAttribute('aria-label', 'Diagram');

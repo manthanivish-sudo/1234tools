@@ -7,6 +7,7 @@
  *   present()      full screen, a step per key press
  *   shareLink()    the diagram itself, deflated into the address after #
  *   toDrawio(), fromDrawio(), toMermaid()
+ *   putInside(), takeInside()  the diagram file, carried inside a PNG or SVG
  *
  * Every picture is K.drawFrame() at some moment, so a file shows what the
  * page showed. GIFs are made by engine/arch-gif-worker.js, MP4s by the
@@ -55,7 +56,7 @@
   /* ------------------------------------------------------------------ */
   /** The same drawing with another title, animation or set of steps. */
   function variant(sc, o) {
-    const s = K.scene({ items: sc.items.map((i) => Object.assign({}, i)), steps: o.steps || sc.steps, bounds: sc.bounds, tune: sc.tune, theme: sc.theme, title: o.title === undefined ? sc.title : o.title, subtitle: o.subtitle === undefined ? sc.subtitle : o.subtitle, meta: o.meta === undefined ? sc.meta : o.meta, anim: Object.assign({}, sc.anim, { mode: sc.mode }, o.anim) });
+    const s = K.scene({ items: sc.items.map((i) => Object.assign({}, i)), steps: o.steps || sc.steps, bounds: sc.bounds, tune: sc.tune, theme: sc.theme, title: o.title === undefined ? sc.title : o.title, subtitle: o.subtitle === undefined ? sc.subtitle : o.subtitle, meta: o.meta === undefined ? sc.meta : o.meta, key: sc.key, anim: Object.assign({}, sc.anim, { mode: sc.mode }, o.anim) });
     return s;
   }
   K.variant = variant;
@@ -178,21 +179,25 @@
   const DIO = { round: 'rounded=1;arcSize=16;', rect: 'rounded=0;', pill: 'rounded=1;arcSize=50;', circle: 'ellipse;', diamond: 'rhombus;', hexagon: 'shape=hexagon;perimeter=hexagonPerimeter2;', data: 'shape=parallelogram;perimeter=parallelogramPerimeter;', sub: 'shape=process;', document: 'shape=document;', cylinder: 'shape=cylinder3;size=12;boundedLbl=1;', queue: 'shape=cylinder3;direction=south;size=12;', component: 'shape=component;align=center;', cube: 'shape=cube;size=12;', cloud: 'ellipse;shape=cloud;', actor: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;', icon: 'rounded=1;verticalLabelPosition=bottom;verticalAlign=top;', start: 'ellipse;verticalLabelPosition=bottom;verticalAlign=top;', event: 'ellipse;shape=doubleEllipse;verticalLabelPosition=bottom;verticalAlign=top;', end: 'ellipse;strokeWidth=4;verticalLabelPosition=bottom;verticalAlign=top;', gateway: 'rhombus;verticalLabelPosition=bottom;verticalAlign=top;', gatewayp: 'rhombus;verticalLabelPosition=bottom;verticalAlign=top;', chevron: 'shape=step;perimeter=stepPerimeter;', note: 'shape=note;size=14;', triangle: 'triangle;direction=north;' };
   const DARROW = { arrow: 'classic', open: 'open', none: 'none', dot: 'oval', diamond: 'diamond', many: 'ERmany', cross: 'cross' };
   K.toDrawio = function (doc) {
-    const th = K.theme(doc.theme, doc.brand), by = new Map(doc.nodes.map((n) => [n.id, n])), id = (s) => esc('n-' + s);
-    const text = (n) => esc((n.text ? '<b>' + esc(n.text).replace(/\n/g, '<br>') + '</b>' : '') + (n.sub ? (n.text ? '<br>' : '') + '<font style="font-size:' + Math.round((n.size || 15) * 0.8) + 'px">' + esc(n.sub).replace(/\n/g, '<br>') + '</font>' : ''));
+    const th = K.theme(doc.theme, doc.brand), key = K.keyFor(doc.key, doc.nodes, doc.edges); doc = K.dressed(doc, th);
+    /* the key goes along as ordinary boxes under the drawing */
+    if (key) { const b = K.union(doc.nodes), y = b.y + b.h + 50; doc = Object.assign({}, doc, { nodes: doc.nodes.concat([{ id: 'key-title', type: 'text', x: b.x, y, w: 300, h: 24, text: key.title, size: 14, sign: 'impactLegend=1;impactKey=' + b64(new TextEncoder().encode(JSON.stringify(doc.key))) + ';' }], key.items.map((i, k) => ({ id: 'key-' + k, sign: 'impactLegend=1;', type: 'node', shape: 'rect', x: b.x + k * 150, y: y + 32, w: 136, h: 32, text: i.name, size: 12, color: i.fill, fill: 'solid', worn: true }))) }); }
+    const by = new Map(doc.nodes.map((n) => [n.id, n])), id = (s) => esc('n-' + s);
+    const text = (n) => esc((n.tag ? '<font style="font-size:' + Math.round((n.size || 15) * 0.8) + 'px">' + esc(n.tag) + '</font><br>' : '') + (n.text ? '<b>' + esc(n.text).replace(/\n/g, '<br>') + '</b>' : '') + (n.sub ? (n.text ? '<br>' : '') + '<font style="font-size:' + Math.round((n.size || 15) * 0.8) + 'px">' + esc(n.sub).replace(/\n/g, '<br>') + '</font>' : ''));
+    const sign = (o) => (o.sign || '') + (o.impact ? 'impact=' + encodeURIComponent(o.impact) + ';' : '');
     const depth = (n) => { let k = 0, p = by.get(n.parent); while (p && k < 20) { k++; p = by.get(p.parent); } return k; };
     let cells = '';
     for (const n of doc.nodes.slice().sort((a, b) => (a.type === 'group' ? 0 : 1) - (b.type === 'group' ? 0 : 1) || depth(a) - depth(b))) {
       const c = K.colour(n.color, th), g = by.get(n.parent), solid = n.fill === 'solid';
       const st = n.type === 'text' ? 'text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontStyle=1;fontSize=' + (n.size || 18) + ';fontColor=' + (n.color ? c : th.ink) + ';'
         : n.type === 'group' ? (/^lane/.test(n.shape) ? 'swimlane;html=1;whiteSpace=wrap;startSize=' + (n.shape === 'lane' ? '128;horizontal=0;' : '40;') : 'rounded=1;arcSize=4;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;' + (n.shape === 'zone' ? 'dashed=1;' : '')) + 'fillColor=' + K.mix(th.bg, c, th.soft * 0.45) + ';strokeColor=' + c + ';fontColor=' + K.mix(c, th.ink, 0.25) + ';'
-          : (DIO[n.shape] || DIO.round) + 'html=1;whiteSpace=wrap;fillColor=' + (solid ? c : n.fill === 'outline' ? th.bg : K.mix(th.bg, c, th.soft)) + ';strokeColor=' + c + ';fontColor=' + (solid && !/verticalLabelPosition/.test(DIO[n.shape] || '') ? K.inkOn(c) : th.ink) + ';fontSize=' + (n.size || 15) + ';';
-      cells += '<mxCell id="' + id(n.id) + '" value="' + (n.type === 'node' ? text(n) : esc(esc(n.text).replace(/\n/g, '<br>'))) + '" style="' + st + '" vertex="1" parent="' + (g ? id(g.id) : '1') + '"><mxGeometry x="' + (n.x - (g ? g.x : 0)) + '" y="' + (n.y - (g ? g.y : 0)) + '" width="' + n.w + '" height="' + n.h + '" as="geometry"/></mxCell>';
+          : (DIO[n.shape] || DIO.round) + 'html=1;whiteSpace=wrap;fillColor=' + (solid ? c : n.fill === 'outline' ? th.bg : K.mix(th.bg, c, th.soft)) + ';strokeColor=' + (n.worn ? K.mix(c, K.inkOn(c), 0.7) : c) + ';fontColor=' + (solid && !/verticalLabelPosition/.test(DIO[n.shape] || '') ? K.inkOn(c) : th.ink) + ';fontSize=' + (n.size || 15) + ';';
+      cells += '<mxCell id="' + id(n.id) + '" value="' + (n.type === 'node' ? text(n) : esc(esc(n.text).replace(/\n/g, '<br>'))) + '" style="' + st + sign(n) + '" vertex="1" parent="' + (g ? id(g.id) : '1') + '"><mxGeometry x="' + (n.x - (g ? g.x : 0)) + '" y="' + (n.y - (g ? g.y : 0)) + '" width="' + n.w + '" height="' + n.h + '" as="geometry"/></mxCell>';
     }
     const side = { l: [0, 0.5], r: [1, 0.5], t: [0.5, 0], b: [0.5, 1] };
     for (const e of doc.edges) {
       const c = e.color ? K.colour(e.color, th) : th.line;
-      cells += '<mxCell id="' + id(e.id) + '" value="' + esc(esc(e.text || '').replace(/\n/g, '<br>')) + '" style="' + (e.route === 'straight' ? 'edgeStyle=none;' : e.route === 'curve' ? 'edgeStyle=orthogonalEdgeStyle;curved=1;' : 'edgeStyle=orthogonalEdgeStyle;rounded=1;') + 'html=1;strokeWidth=' + (e.width || 2) + ';strokeColor=' + c + ';fontColor=' + th.ink + ';labelBackgroundColor=' + th.bg + ';' + (e.line === 'dashed' ? 'dashed=1;' : e.line === 'dotted' ? 'dashed=1;dashPattern=1 3;' : '') + ((e.flow || 'dots') !== 'none' ? 'flowAnimation=1;' : '') + 'startArrow=' + DARROW[e.a0 || 'none'] + ';endArrow=' + DARROW[e.a1 || 'arrow'] + ';' + (e.fs ? 'exitX=' + side[e.fs][0] + ';exitY=' + side[e.fs][1] + ';' : '') + (e.ts ? 'entryX=' + side[e.ts][0] + ';entryY=' + side[e.ts][1] + ';' : '') + '" edge="1" parent="1" source="' + id(e.from) + '" target="' + id(e.to) + '"><mxGeometry relative="1" as="geometry"/></mxCell>';
+      cells += '<mxCell id="' + id(e.id) + '" value="' + esc(esc(e.text || '').replace(/\n/g, '<br>')) + '" style="' + (e.route === 'straight' ? 'edgeStyle=none;' : e.route === 'curve' ? 'edgeStyle=orthogonalEdgeStyle;curved=1;' : 'edgeStyle=orthogonalEdgeStyle;rounded=1;') + 'html=1;strokeWidth=' + (e.width || 2) + ';strokeColor=' + c + ';fontColor=' + th.ink + ';labelBackgroundColor=' + th.bg + ';' + (e.line === 'dashed' ? 'dashed=1;' : e.line === 'dotted' ? 'dashed=1;dashPattern=1 3;' : '') + ((e.flow || 'dots') !== 'none' ? 'flowAnimation=1;' : '') + 'startArrow=' + DARROW[e.a0 || 'none'] + ';endArrow=' + DARROW[e.a1 || 'arrow'] + ';' + (e.fs ? 'exitX=' + side[e.fs][0] + ';exitY=' + side[e.fs][1] + ';' : '') + (e.ts ? 'entryX=' + side[e.ts][0] + ';entryY=' + side[e.ts][1] + ';' : '') + sign(e) + '" edge="1" parent="1" source="' + id(e.from) + '" target="' + id(e.to) + '"><mxGeometry relative="1" as="geometry"/></mxCell>';
     }
     return '<mxfile host="1234tools.com"><diagram name="' + esc(doc.title || 'Page-1') + '"><mxGraphModel grid="1" gridSize="10" page="0" background="' + th.bg + '"><root><mxCell id="0"/><mxCell id="1" parent="0"/>' + cells + '</root></mxGraphModel></diagram></mxfile>\n';
   };
@@ -217,8 +222,10 @@
     const nodes = [], edges = [];
     let skipped = 0;
     const vivid = (o) => { const s = hx(sty(o, 'strokeColor')), f = hx(sty(o, 'fillColor')), dull = (h) => { if (!h) return true; const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) < 24; }; return !dull(s) ? s : !dull(f) ? K.mix(f, '#000000', 0.25) : 8; };
+    const wears = (o, x) => { const v = sty(o, 'impact'); if (v) { try { x.impact = decodeURIComponent(v); } catch (e) { return; } delete x.color; } }; let key;
     for (const o of cells.values()) {
       if (!o.vertex || /^group/.test(o.style)) continue;
+      if (/(^|;)impactLegend=1/.test(o.style)) { const v = sty(o, 'impactKey'); if (v) { try { key = JSON.parse(new TextDecoder().decode(unb64(v))); } catch (e) { /* the standard key serves */ } } continue; }
       const pe = cells.get(o.parent); if (pe && pe.edge) { pe.value = [pe.value, o.value].filter(Boolean).join(' '); continue; }
       const [px, py] = where(o), t = plain(o.value), s = o.style; let sh = 'round', type = 'node';
       if (isBox(o)) { type = 'group'; sh = /swimlane/.test(s) && kids.get(o.id) ? (sty(o, 'horizontal') === '0' ? 'lane' : 'area') : /dashed=1/.test(s) ? 'zone' : 'area'; }
@@ -228,6 +235,7 @@
       const lines = t.split('\n'), n = { id: o.id, type, shape: sh, x: px, y: py, w: o.width || 120, h: o.height || 60, text: type === 'node' ? lines[0] : t, color: vivid(o) };
       if (type === 'node' && lines.length > 1) n.sub = lines.slice(1).join('\n'); if (sh === 'icon') { n.icon = K.guessIcon(t + ' ' + sty(o, 'shape').replace(/[._]/g, ' ')) || 'server'; n.w = Math.max(n.w, 90); n.h = Math.max(n.h, 60) + 42; }
       if (par) n.parent = par.id; const f = Number(sty(o, 'fontSize')); if (f) n.size = f;
+      wears(o, n); if (n.impact && type === 'node' && /^«[^\n]*»$/.test(lines[0])) { n.text = lines[1] || ''; delete n.sub; if (lines.length > 2) n.sub = lines.slice(2).join('\n'); }
       nodes.push(n);
     }
     const has = new Set(nodes.map((n) => n.id));
@@ -235,10 +243,10 @@
       if (!o.edge) continue; if (!has.has(o.source) || !has.has(o.target)) { skipped++; continue; }
       const e = { id: o.id, from: o.source, to: o.target, text: plain(o.value), a1: { none: 'none', oval: 'dot', diamond: 'diamond', open: 'open', ERmany: 'many', cross: 'cross' }[sty(o, 'endArrow')] || 'arrow', a0: { classic: 'arrow', block: 'arrow', oval: 'dot', diamond: 'diamond', open: 'open', ERmany: 'many' }[sty(o, 'startArrow')] || 'none' };
       if (/dashed=1/.test(o.style)) e.line = 'dashed'; if (/curved=1/.test(o.style)) e.route = 'curve'; else if (!/edgeStyle=(orth|elbow|entity|segment)/i.test(o.style)) e.route = 'straight';
-      const c = hx(sty(o, 'strokeColor')); if (c && !/^#(000000|333333|666666)$/i.test(c)) e.color = c; edges.push(e);
+      const c = hx(sty(o, 'strokeColor')); if (c && !/^#(000000|333333|666666)$/i.test(c)) e.color = c; wears(o, e); edges.push(e);
     }
     if (!nodes.length) throw new Error('That draw.io page has no shapes on it.');
-    return { title: page && pages === 1 && !/^page-1$/i.test(page.getAttribute('name') || '') ? page.getAttribute('name') || '' : '', dir: '', nodes, edges, skipped, pages };
+    return { title: page && pages === 1 && !/^page-1$/i.test(page.getAttribute('name') || '') ? page.getAttribute('name') || '' : '', dir: '', nodes, edges, skipped, pages, key };
   };
   K.toMermaid = function (doc) {
     const ids = new Map(); doc.nodes.forEach((n, i) => ids.set(n.id, 'n' + (i + 1)));
@@ -247,7 +255,39 @@
     const put = (parent, pad) => { for (const n of doc.nodes) { if ((n.parent || '') !== parent || n.type === 'text') continue; if (n.type === 'group') { out.push(pad + 'subgraph ' + ids.get(n.id) + '[' + q(n.text) + ']'); put(n.id, pad + '  '); out.push(pad + 'end'); } else { const w = W[n.shape] || ['(', ')']; out.push(pad + ids.get(n.id) + w[0] + q(n.text + (n.sub ? '\n' + n.sub : '')) + w[1]); } } };
     put('', '  ');
     for (const e of doc.edges) out.push('  ' + ids.get(e.from) + ' ' + ((e.a0 || 'none') !== 'none' ? '<' : '') + (e.line === 'dashed' || e.line === 'dotted' ? '-.-' : '--') + (e.a1 === 'none' ? (e.line === 'dashed' || e.line === 'dotted' ? '' : '-') : '>') + (e.text ? '|' + q(e.text) + '|' : '') + ' ' + ids.get(e.to));
+    if (doc.key) {
+      const li = [];
+      for (const i of doc.key.items) {
+        const N = doc.nodes.filter((n) => n.impact === i.id && ids.has(n.id)), cls = 'impact-' + i.id.replace(/[^\w-]/g, ''); if (N.length) { out.push('  classDef ' + cls + ' fill:' + i.fill + ',stroke:' + K.mix(i.fill, K.inkOn(i.fill), 0.7) + ',color:' + K.inkOn(i.fill)); out.push('  class ' + N.map((n) => ids.get(n.id)).join(',') + ' ' + cls); }
+        const E = doc.edges.map((e, k) => (e.impact === i.id ? k : -1)).filter((k) => k >= 0); if (E.length) li.push('  linkStyle ' + E.join(',') + ' stroke:' + i.line);
+      }
+      out.push(...li);
+    }
     return out.join('\n') + '\n';
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* the diagram inside its own picture                                 */
+  /* ------------------------------------------------------------------ */
+  const INSIDE = '1234tools-diagram';
+  /** A PNG or SVG blob → the same picture, with the diagram file in it (a tEXt chunk, or <metadata>). */
+  K.putInside = async function (blob, doc) {
+    const data = b64(new TextEncoder().encode(JSON.stringify(doc)));
+    if (/svg/.test(blob.type)) { const s = await blob.text(), i = s.indexOf('>', s.indexOf('<svg')) + 1; return new Blob([s.slice(0, i) + '<metadata id="' + INSIDE + '">' + data + '</metadata>' + s.slice(i)], { type: blob.type }); }
+    const u = new Uint8Array(await blob.arrayBuffer()), body = new TextEncoder().encode('tEXt' + INSIDE + '\0' + data), c = new Uint8Array(body.length + 8), v = new DataView(c.buffer); v.setUint32(0, body.length - 4); c.set(body, 4); v.setUint32(body.length + 4, crc(body));
+    /* before IEND, the last twelve bytes */
+    return new Blob([u.subarray(0, u.length - 12), c, u.subarray(u.length - 12)], { type: 'image/png' });
+  };
+  /** The diagram carried by a picture made here, or null. */
+  K.takeInside = async function (blob) {
+    const back = (s) => { try { const d = JSON.parse(new TextDecoder().decode(unb64(s))); return d && Array.isArray(d.nodes) ? d : null; } catch (e) { return null; } };
+    const u = new Uint8Array(await blob.arrayBuffer());
+    if (u[0] === 0x89 && u[1] === 0x50) {
+      const v = new DataView(u.buffer); let i = 8;
+      while (i + 12 <= u.length) { const n = v.getUint32(i), k = String.fromCharCode.apply(null, u.subarray(i + 4, i + 8)); if (n > u.length - i - 12) break; if (k === 'tEXt') { const t = new TextDecoder('latin1').decode(u.subarray(i + 8, i + 8 + n)); if (t.indexOf(INSIDE + '\0') === 0) return back(t.slice(INSIDE.length + 1)); } i += n + 12; }
+      return null;
+    }
+    const m = /<metadata id="1234tools-diagram">([\w+/=]+)<\/metadata>/.exec(new TextDecoder().decode(u)); return m ? back(m[1]) : null;
   };
 
   /* ------------------------------------------------------------------ */
@@ -258,13 +298,13 @@
     ['asvg', 'Animated SVG', 'Moves on web pages and READMEs, sharp at any size'], ['pptx', 'PowerPoint', 'A slide for each step, text you can edit'],
     ['png', 'PNG picture', 'For documents, with 1× to 4× detail'], ['svg', 'SVG drawing', 'Still, for print and design tools'],
     ['zip', 'Storyboard', 'A PNG for each step, in a ZIP'],
-    ['json', 'Diagram file', 'Everything, to open here again'], ['drawio', 'draw.io file', 'Carry on in draw.io / diagrams.net'], ['mermaid', 'Mermaid text', 'For docs kept with code'], ['text', 'Text', 'The words this was drawn from']
+    ['json', 'Diagram file (JSON)', 'Everything, to open here again'], ['drawio', 'draw.io file (XML)', 'Carry on in draw.io / diagrams.net'], ['mermaid', 'Mermaid text', 'For docs kept with code'], ['text', 'Text', 'The words this was drawn from']
   ];
   let panels = 0;
   K.exportPanel = function (o) {
     const root = el('section', 'ax-export'), pid = 'ax' + (++panels), KEY = '1234tools-arch-export-v1';
     root.setAttribute('aria-label', 'Export');
-    const S = Object.assign({ format: 'gif', preset: 'auto', gifW: 1000, gifFps: 15, mp4: 1920, fps: 30, times: 1, scale: 2, clear: false }, K.loadLocal(KEY) || {});
+    const S = Object.assign({ format: 'gif', preset: 'auto', gifW: 1000, gifFps: 15, mp4: 1920, fps: 30, times: 1, scale: 2, clear: false, inside: false }, K.loadLocal(KEY) || {});
     const list = FORMATS.filter((f) => (f[0] === 'json' || f[0] === 'drawio' || f[0] === 'mermaid' ? !!o.getDoc : f[0] === 'text' ? !!o.getText : true));
     if (!list.some((f) => f[0] === S.format)) S.format = 'gif';
     const fs = el('fieldset', 'ax-formats'); fs.appendChild(el('legend', null, 'Save as'));
@@ -288,6 +328,7 @@
         if (f === 'gif') opts.append(pick('gifW', 'Longest side', [[640, '640 px (small file)'], [800, '800 px'], [1000, '1000 px'], [1280, '1280 px'], [1600, '1600 px (large file)']]), pick('gifFps', 'Smoothness', [[10, '10 frames a second'], [15, '15 frames a second'], [20, '20 frames a second'], [25, '25 frames a second']]));
         if (f === 'mp4') opts.append(pick('mp4', 'Longest side', [[1280, '1280 px'], [1920, '1920 px (full HD)'], [2560, '2560 px'], [3840, '3840 px (4K)']]), pick('fps', 'Smoothness', [[30, '30 frames a second'], [60, '60 frames a second']]), pick('times', 'Play it', [[1, 'Once'], [2, 'Twice'], [3, '3 times'], [5, '5 times']]));
         if (f === 'png' || f === 'zip') { opts.append(pick('scale', 'Detail', [[1, '1×'], [2, '2× (sharp)'], [3, '3×'], [4, '4× (print)']])); if (f === 'png') { const c = A.check(pid + '-clear', 'See-through background', S.clear), i = c.input || c.querySelector('input'); i.addEventListener('change', () => { S.clear = i.checked; sync(true); }); opts.append(c); } }
+        if (o.getDoc && /^(png|svg|asvg)$/.test(f)) { const c = A.check(pid + '-inside', 'Keep the diagram inside the picture, so that Diagram Studio can open it again. Anyone who has the picture can then read the whole diagram, steps included', S.inside), i = c.input || c.querySelector('input'); i.addEventListener('change', () => { S.inside = i.checked; sync(true); }); opts.append(c); }
       }
       const verb = { json: 'Save the diagram file', drawio: 'Save the draw.io file', mermaid: 'Save the Mermaid text', text: 'Save the text', zip: 'Make the storyboard', pptx: 'Make the PowerPoint' }[f] || 'Make the ' + name; go.textContent = verb;
       let msg = '';
@@ -329,6 +370,7 @@
         await K.ready(); const sc = o.getScene(); if (!sc || !sc.items.length) throw new Error('There is nothing drawn yet.');
         if (o.getDoc) await K.picturesReady(o.getDoc());
         let last = 0; const r = await make(sc, ctl.signal, (x) => { bar.value = x; const p = Math.round(x * 100); if (p >= last + 10) { last = p; status.textContent = 'Working… ' + p + '%'; } });
+        if (S.inside && o.getDoc && /^(png|svg)$/.test(r.ext)) { r.blob = await K.putInside(r.blob, o.getDoc()); r.note += ' · holds the diagram'; }
         const name = fileName(o.getName()) + (r.suffix || '') + '.' + r.ext; if (lastUrl) URL.revokeObjectURL(lastUrl); const url = lastUrl = URL.createObjectURL(r.blob);
         if (r.show) { const m = el(r.show === 'video' ? 'video' : 'img', 'ax-preview'); if (r.show === 'video') { m.controls = m.loop = m.muted = true; m.playsInline = true; m.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; } else m.alt = 'The exported ' + r.ext.toUpperCase(); m.src = url; out.append(m); }
         const act = el('div', 'ax-actions'), a = el('a', 'btn-primary', 'Download ' + name); a.href = url; a.download = name; act.append(a);

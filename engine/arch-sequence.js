@@ -6,7 +6,7 @@
  * film, together with the notes, activation bars and block frames that belong
  * to it; participants and lifelines stay on the screen throughout.
  *
- * opts: { theme, brand, anim, title, subtitle, meta, secs, numbers, flow }.
+ * opts: { theme, brand, anim, title, subtitle, meta, secs, numbers, flow, key }.
  * The scene also carries marks: [{ id, line, box, step }] for an editor that
  * wants to find the words behind a message.
  */
@@ -30,14 +30,15 @@
       const icon = TYPE_ICON[p.type] && !(p.type === 'actor' && K.guessIcon(p.name) === 'support') ? TYPE_ICON[p.type] : K.guessIcon(p.name) || null;
       const long = wide(p.name.split('\n'), 14.5, 600), word = wide(p.name.split(/\s+/), 14.5, 600);
       const n = { id: 'head:' + p.id, type: 'node', shape: p.type === 'actor' ? 'pill' : 'round', text: p.name, size: 14.5, icon: K.ICONS[icon] ? icon : undefined, color: p.color || (icon && K.ICON_TINT && K.ICON_TINT[K.ICONS[icon][0]]) || 1, x: 0, y: 0, h: 52 };
-      n.w = Math.max(112, Math.min(Math.max(190, word + 80), Math.ceil(long) + 34 + (n.icon ? 42 : 0) + (p.type === 'actor' ? 8 : 0))); return K.fit(n);
+      if (p.impact && o.key) { n.impact = p.impact; const w = K.wear(n, o.key, th); if (w !== n) { n.tag = w.tag; n.dress = { color: w.color, fill: w.fill, worn: w.worn }; } }
+      n.w = Math.max(112, Math.min(Math.max(190, word + 80), Math.ceil(long) + 34 + (n.icon ? 42 : 0) + (p.type === 'actor' ? 8 : 0)), n.tag ? Math.ceil(K.measure(n.tag, 11.6, 400)) + 34 + (n.icon ? 42 : 0) : 0); return K.fit(n);
     });
     const headH = Math.max.apply(null, [52].concat(heads.map((n) => n.h))); heads.forEach((n) => { n.h = headH; });
 
     /* ---- the words of every event, and the width they ask for ---- */
     let counter = 0, step = 1, on = o.numbers === undefined ? model.autonumber : !!o.numbers; if (on) counter = 1;
     const need = [], want = (i, j, w) => { if (i > j) [i, j] = [j, i]; if (i !== j) need.push([i, j, w]); }; let left0 = 0, right0 = 0;
-    const L = P.length - 1, E = ev.map((e) => Object.assign({}, e)), made = new Set();
+    const L = P.length - 1, E = ev.map((e) => (e.impact && o.key ? K.wear(Object.assign({}, e), o.key, th) : Object.assign({}, e))), made = new Set();
     for (const e of E) {
       if (e.type === 'number' && o.numbers === undefined) { on = e.from > 0; if (on) counter = e.from; }
       if (e.type === 'msg') {
@@ -145,7 +146,7 @@
     frames.forEach((f) => { items.forEach((it) => { if (it.f === f) { it.box = it.row ? { x: f.x0, y: it.row.y, w: f.x1 - f.x0, h: 24 } : { x: f.x0, y: f.y0, w: f.x1 - f.x0, h: f.y1 - f.y0 }; } }); });
     const reach = [lo].concat(frames.map((f) => f.x0)), far = [hi].concat(frames.map((f) => f.x1)); items.forEach((it) => { if (it.wide) { const a = Math.min.apply(null, reach), b = Math.max.apply(null, far); it.box.x = a; it.box.w = b - a; } });
     const front = [];
-    P.forEach((p, i) => { const top = Object.assign({}, heads[i], { x: X[i] - heads[i].w / 2, y: born[i] }), foot = died[i] === null ? Object.assign({}, top, { y: footY }) : null; front.push({ kind: born[i] ? 'born' : 'head', id: 'head:' + p.id, who: i, quiet: true, box: { x: top.x, y: top.y, w: top.w, h: headH }, draw: (q) => K.drawNode(q, top, th) }); if (foot) front.push({ kind: born[i] ? 'born' : 'head', id: 'foot:' + p.id, who: i, quiet: true, box: { x: top.x, y: footY, w: top.w, h: headH }, draw: (q) => K.drawNode(q, foot, th) }); marks.push({ id: 'head:' + p.id, line: p.line, box: { x: top.x, y: top.y, w: top.w, h: headH }, step: -1 }); });
+    P.forEach((p, i) => { const top = Object.assign({}, heads[i], heads[i].dress, { x: X[i] - heads[i].w / 2, y: born[i] }), foot = died[i] === null ? Object.assign({}, top, { y: footY }) : null; front.push({ kind: born[i] ? 'born' : 'head', id: 'head:' + p.id, who: i, quiet: true, box: { x: top.x, y: top.y, w: top.w, h: headH }, draw: (q) => K.drawNode(q, top, th) }); if (foot) front.push({ kind: born[i] ? 'born' : 'head', id: 'foot:' + p.id, who: i, quiet: true, box: { x: top.x, y: footY, w: top.w, h: headH }, draw: (q) => K.drawNode(q, foot, th) }); marks.push({ id: 'head:' + p.id, line: p.line, box: { x: top.x, y: top.y, w: top.w, h: headH }, step: -1 }); });
     const of = (k) => items.filter((it) => it.kind === k), fr = of('frag'), all = back.filter((b) => b.back).concat(fr.filter((x) => !x.words), back.filter((b) => !b.back), barItems, fr.filter((x) => x.words), of('glow'), of('msg'), of('note'), front);
 
     /* ---- the film ---- */
@@ -153,7 +154,7 @@
     steps.forEach((s) => { s.secs = each; });
     const bornStep = new Map(); steps.forEach((s) => s.items.forEach((id) => { if (/^head:/.test(id)) bornStep.set(id.slice(5), 1); }));
     P.forEach((p, i) => { if (born[i]) { const s = steps.find((q) => q.items.indexOf('head:' + p.id) >= 0); if (s) s.items.push('life:' + p.id, 'foot:' + p.id); } });
-    const sc = K.scene({ items: all, steps, anim: o.anim, theme: th, title: o.title === undefined ? model.title : o.title || model.title, subtitle: o.subtitle, meta: o.meta, tune });
+    const sc = K.scene({ items: all, steps, anim: o.anim, theme: th, title: o.title === undefined ? model.title : o.title || model.title, subtitle: o.subtitle, meta: o.meta, key: K.keyFor(o.key, P, ev), tune });
     sc.marks = marks;
     return sc;
 

@@ -145,7 +145,7 @@
     const HEADS = { '>': 'arrow', x: 'cross', o: 'dot', '<': 'arrow' };
     function chain(s, line) {
       let a = boxes(s, line); if (!a) return false;
-      let rest = a[1], from = a[0];
+      let rest = a[1], from = a[0]; if (!rest.trim() && ctx.tags.has(line)) from.forEach((n) => { n.impact = ctx.tags.get(line); });
       while (rest.trim()) {
         const t = rest.trimStart(), eid = /^[\w-]+@(?=[<xo]?[-=~])/.exec(t), u = eid ? t.slice(eid[0].length) : t; let m = LINK.exec(u), text = '', body, h0, h1;
         if (m) { body = m[2]; h0 = m[1]; h1 = body.slice(-1); rest = u.slice(m[0].length); const lab = /^\s*\|([^|]*)\|/.exec(rest); if (lab) { text = lab[1]; rest = rest.slice(lab[0].length); } }
@@ -178,7 +178,7 @@
         let id, title = m[1].trim(), q;
         if ((q = /^([^\s["(]+)\s*\[(.*)\]\s*$/.exec(title))) { id = q[1]; title = q[2]; } else if ((q = /^([^\s["(]+)\s*\((.*)\)\s*$/.exec(title))) { id = q[1]; title = q[2]; } else id = words(title) || 'group';
         if (groups.has(id)) id += '~' + (++sub);
-        const g = { id, type: 'group', shape: 'area', text: words(title).replace(/\n/g, ' '), line }; if (stack.length) g.parent = stack[stack.length - 1].id;
+        const g = { id, type: 'group', shape: 'area', text: words(title).replace(/\n/g, ' '), line }; if (stack.length) g.parent = stack[stack.length - 1].id; if (ctx.tags.has(line)) g.impact = ctx.tags.get(line);
         groups.set(id, g); order.push(g); stack.push(g); continue;
       }
       if (/^end$/i.test(s)) { if (stack.length) stack.pop(); else note(line, '“end” without a subgraph to close.'); continue; }
@@ -198,7 +198,7 @@
     doc.nodes = order.filter((n) => n.type === 'group' || !real.has(n.id));
     const any = (id) => groups.get(id) || nodes.get(id);
     if (classes.has('default')) nodes.forEach((n) => paint(n, classes.get('default')));
-    wears.forEach(([id, c]) => { const n = any(id); if (n && classes.has(c)) paint(n, classes.get(c)); });
+    wears.forEach(([id, c]) => { const n = any(id); if (!n) return; const is = ctx.key && K.statusNamed(ctx.key, c.replace(/^impact-/, '')); if (is) n.impact = is.id; else if (classes.has(c)) paint(n, classes.get(c)); });
     styles.forEach(([id, p, line]) => { const n = any(id); if (n) paint(n, p); else note(line, 'There is no box called “' + id + '” to colour.'); });
     linkStyles.forEach(([which, p]) => { const c = toHex(p.stroke); if (!c) return; (which === 'default' ? doc.edges.map((e, i) => i) : which.split(',').map(Number)).forEach((i) => { if (doc.edges[i]) doc.edges[i].color = strong(c); }); });
   }
@@ -223,6 +223,7 @@
       return n;
     }
     const many = (raw, line) => [].concat(...cut(raw, ',').map((x) => x.split(/\s+&\s+/))).map((x) => x.trim()).filter(Boolean).map((x) => named(x, line)).filter(Boolean);
+    const own = (n, line) => { if (n && ctx.tags.has(line)) n.impact = ctx.tags.get(line); return n; };
     let blank = false;
     for (const [line, full] of lines) {
       if (!full.trim()) { blank = true; continue; }
@@ -233,7 +234,7 @@
         while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
         blank = false; if (!m[1].trim() || m[1].trim() === '/') { stack.length = 0; continue; }
         const g = { id: slug(m[1]), type: 'group', shape: 'area', text: words(m[1]), line }; const t = /^(.+?)\s*\(([^()]+)\)$/.exec(g.text); if (t) { g.text = t[1]; g.sub = t[2]; }
-        if (stack.length) g.parent = stack[stack.length - 1].g.id; doc.nodes.push(g); known.set(g.text.toLowerCase(), g); stack.push({ g, indent });
+        if (ctx.tags.has(line)) g.impact = ctx.tags.get(line); if (stack.length) g.parent = stack[stack.length - 1].g.id; doc.nodes.push(g); known.set(g.text.toLowerCase(), g); stack.push({ g, indent });
         if (m[2]) cut(m[2], ',').forEach((x) => named(x, line, true)); continue;
       }
       /* a heading keeps the lines indented under it, or those that follow until an empty line */
@@ -242,7 +243,7 @@
       if (!ARROW.test(s)) {
         if (s.length > 90 && !/^"/.test(s)) { note(line, 'There is no arrow here, and it is too long for the name of a box. Write “A -> B: what happens”.'); continue; }
         if (!/[\p{L}\p{N}]/u.test(s)) { if (!/^[-=_*]{2,}$/.test(s)) note(line, 'I could not read “' + s.slice(0, 40) + '”.'); continue; }
-        const c = cut(s, ':'); if (c.length > 1 && !/^"/.test(s)) { const n = named(c[0], line, true); if (n && c.slice(1).join(':').trim()) n.sub = words(c.slice(1).join(':')); } else named(s, line, true);
+        const c = cut(s, ':'); if (c.length > 1 && !/^"/.test(s)) { const n = own(named(c[0], line, true), line); if (n && c.slice(1).join(':').trim()) n.sub = words(c.slice(1).join(':')); } else own(named(s, line, true), line);
         continue;
       }
       /* the words after the first colon that follows the last arrow */
@@ -275,6 +276,8 @@
       if (/^\s*(```|~~~\s*\w*$)/.test(l)) continue;
       if (/^\s*%%/.test(l) || (hash && /^\s*(#(?![0-9a-f]{6}\b)|\/\/)/i.test(l))) continue;
       l = l.replace(/\s%%(?!\{).*$/, '');
+      /* a line may end in the status of what it draws: "Orders #modifying" */
+      const tag = ctx.key && /^(.*\S)\s+#([\p{L}\p{N}][\p{L}\p{N}_-]*)\s*;?\s*$/u.exec(l), is = tag && K.statusNamed(ctx.key, tag[2]); if (is) { ctx.tags.set(i + 1, is.id); l = tag[1]; }
       out.push([i + 1, l]);
     }
     return out;
@@ -283,7 +286,7 @@
   function parseFlow(text, o) {
     o = Object.assign({ icons: true, layout: true }, o);
     const notes = [], note = (line, message) => { if (notes.length < 50) notes.push({ line, message }); };
-    const ctx = { doc: Object.assign(K.blank(), { nodes: [], edges: [] }), note, min: {}, dir: '', head: false, title: '' };
+    const ctx = { doc: Object.assign(K.blank(), { nodes: [], edges: [] }), note, min: {}, dir: '', head: false, title: '', key: o.key, tags: new Map() };
     const lines = rows(text, ctx, true), first = (lines.find((l) => l[1].trim()) || [0, ''])[1].trim();
     if (ctx.title) ctx.doc.title = ctx.title;
     const kind = OTHER[first.split(/[\s:]/)[0].toLowerCase()];
@@ -294,7 +297,7 @@
       if (kind) note(lines.find((l) => l[1].trim())[0], 'This is ' + kind + '. This tool reads flowcharts.');
       else if (mermaid) mermaidFlow(lines, ctx); else plainFlow(lines, ctx);
     } catch (e) { note(0, 'Something in this text could not be read.'); if (o.debug) throw e; }
-    const doc = ctx.doc, lineOf = {};
+    const doc = ctx.doc, lineOf = {}; if (o.key) doc.key = o.key; doc.edges.forEach((e) => { if (ctx.tags.has(e.line_)) e.impact = ctx.tags.get(e.line_); });
     if (doc.nodes.length > 1000) { note(0, 'Only the first 1,000 boxes are drawn.'); doc.nodes = doc.nodes.slice(0, 1000); }
     doc.nodes.forEach((n) => { if (n.type === 'node') dress(n, o.icons, !mermaid); }); even(doc.nodes);
     doc.nodes.forEach((n) => { lineOf[n.id] = n.line; delete n.line; }); doc.edges.forEach((e) => { lineOf[e.id] = e.line_; delete e.line_; });
@@ -314,10 +317,10 @@
   const FRAGS = /^(alt|opt|loop|par|parallel|break|critical|group|ref|seq|strict|neg|ignore|consider|assert|region|expandable[+-]?|rect|box|thread|serial|try)\b(?!\s*[-<=>])\s*(.*)$/i;
   const TAIL_COLOUR = /\s+(#[0-9a-f]{3,8}|#?(?:light|dark)?(?:red|green|blue|yellow|orange|purple|violet|pink|grey|gray|teal|cyan|gold|brown|black|white|navy|crimson|salmon|turquoise|indigo|magenta))(?:\s+(?:#?\w+))?(?:;[\d.]+)?(?:;\w+)?$/i;
 
-  function parseSequence(text) {
+  function parseSequence(text, o) {
     const notes = [], note = (line, message) => { if (notes.length < 50) notes.push({ line, message }); };
     const model = { title: '', participants: [], events: [], boxes: [], autonumber: false, mermaid: false };
-    const ctx = { title: '' }, lines = rows(text, ctx, true), by = new Map(), frags = [];
+    const ctx = { title: '', key: o && o.key, tags: new Map() }, lines = rows(text, ctx, true), by = new Map(), frags = [];
     model.title = ctx.title;
     const first = (lines.find((l) => l[1].trim()) || [0, ''])[1].trim(), mer = model.mermaid = /^sequenceDiagram\b/i.test(first) || lines.some((l) => /^\s*sequenceDiagram\s*$/i.test(l[1]));
     if (/^(graph|flowchart)\b/i.test(first) || (OTHER[first.toLowerCase()] && !mer)) { note(lines.find((l) => l[1].trim())[0], 'This is ' + (OTHER[first.toLowerCase()] || 'a flowchart: open it in Text to Diagram') + '. This tool reads sequence diagrams.'); return { model, notes }; }
@@ -339,7 +342,7 @@
       if (as) { if (mer) { id = clean(as[1]); name = clean(as[2]); } else { name = clean(as[1]); id = clean(as[2]); } } else id = name = clean(rest);
       if (!id) { note(line, 'Give this ' + kind + ' a name.'); return null; }
       let p = by.get(id); if (!p) { p = { id, line }; by.set(id, p); model.participants.push(p); if (boxed) boxed.ids.push(id); }
-      p.name = words(name) || id; p.type = { db: 'database', person: 'actor', user: 'actor' }[kind] || kind; if (color && color !== '#ffffff') p.color = strong(color); p.declared = true;
+      p.name = words(name) || id; p.type = { db: 'database', person: 'actor', user: 'actor' }[kind] || kind; if (color && color !== '#ffffff') p.color = strong(color); p.declared = true; if (ctx.tags.has(line)) p.impact = ctx.tags.get(line);
       return p;
     }
     const push = (e, line) => { e.line = line; model.events.push(e); return e; };
@@ -388,7 +391,7 @@
     }
     if (multi) { multi.e.text = words(multi.text.join('\n')); note(multi.line, 'This note has no “end note”, so it runs to the last line.'); }
     frags.reverse().forEach((f) => { if (!f.box) { note(f.line, '“' + f.kind + '” has no “end”, so it runs to the last line.'); push({ type: 'end' }, 0); } });
-    model.boxes = model.boxes.filter((b) => b.ids.length);
+    model.boxes = model.boxes.filter((b) => b.ids.length); model.events.forEach((e) => { if (e.type === 'msg' && ctx.tags.has(e.line)) e.impact = ctx.tags.get(e.line); });
     return { model, notes };
 
     function message(s, line) {

@@ -58,6 +58,38 @@
   const colour = (c, th) => (HEX.test(c || '') ? c : th.pal[(Number(c) || 1) - 1] || th.pal[0]);
 
   /* ------------------------------------------------------------------ */
+  /* the key: what is changing, said in colour                          */
+  /* ------------------------------------------------------------------ */
+  /* A box or a line may carry `impact`, the id of a status in the key. The
+     key gives every status a colour for boxes and one for lines; it travels
+     with the diagram (doc.key) and is kept in the browser for the next one
+     (engine/arch-impact.js). */
+  const KEY0 = [['removing', 'removing', '#a6a6a6', '#8a8a8a'], ['modifying', 'modifying', '#ffd966', '#c99700'], ['introducing', 'introducing', '#f28b82', '#d9483b'], ['config', 'config change', '#9fc5f0', '#2f6fc4'], ['same', 'no change', '#ffffff', '#111111']];
+  const plainId = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  /** Any stored or shared key → a clean one; nothing usable → the standard one. */
+  function impactKey(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {}; const seen = new Set(), items = [], t = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
+    for (const i of Array.isArray(raw.items) ? raw.items.slice(0, 12) : []) {
+      if (!i || typeof i !== 'object') continue; const id = t(i.id, 40), name = t(i.name, 40); if (!id || !name || seen.has(id)) continue; seen.add(id);
+      const fill = HEX.test(i.fill || '') ? i.fill.toLowerCase() : '#ffffff'; items.push({ id, name, fill, line: HEX.test(i.line || '') ? i.line.toLowerCase() : '#111111' });
+    }
+    return { title: t(raw.title, 60) || 'Key to impacts', items: items.length ? items : KEY0.map((k) => ({ id: k[0], name: k[1], fill: k[2], line: k[3] })), legend: raw.legend !== false, tags: raw.tags !== false, used: !!raw.used };
+  }
+  const statusOf = (key, id) => (id && key ? key.items.find((i) => i.id === id) : undefined);
+  /** The status a word names: its id, or its name with or without spaces and hyphens. */
+  const SAID = { removed: 'removing', retired: 'removing', modified: 'modifying', changed: 'modifying', introduced: 'introducing', added: 'introducing', new: 'introducing', configchanged: 'config', unchanged: 'same' };
+  const statusNamed = (key, word) => { const w = plainId(word), by = (v) => key.items.find((i) => plainId(i.name) === v || plainId(i.id) === v); return w ? by(w) || (SAID[w] && by(SAID[w])) || undefined : undefined; };
+  /** A line has to be seen: one too close to the background moves towards the ink. */
+  const seen = (c, th) => (contrast(c, th.bg) < 1.6 ? mix(c, th.ink, 0.75) : c);
+  /** A box, container or line dressed in the colours of its status (a copy), or itself. */
+  function wear(o, key, th) {
+    const s = statusOf(key, o.impact); if (!s || o.type === 'text') return o;
+    if (o.from !== undefined) return Object.assign({}, o, { color: seen(s.line, th) });
+    const tag = key.tags ? '«' + s.name + '»' : '';
+    return o.type === 'group' ? Object.assign({}, o, { color: seen(s.line, th), wash: s.fill, tag }) : Object.assign({}, o, { color: s.fill, fill: 'solid', worn: true, tag });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* icons: 24 × 24, stroked                                            */
   /* ------------------------------------------------------------------ */
   const C = (x, y, r) => 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';
@@ -697,10 +729,12 @@
     if (s.label) { x = n.x - (s.label === 'under' ? 40 : 6); w = n.w + (s.label === 'under' ? 80 : 12); }
     if (left) { x += ic + 10; w -= ic + 10; }
     w = Math.max(20, w);
+    /* a box with a status keeps room for its «tag», shown or not yet known */
+    const tag = n.tag === undefined ? (n.impact ? '«»' : '') : n.tag, tags = tag ? [tag] : [], tagSize = tag ? Math.max(7, Math.min(sub, (sub * w) / Math.max(1, measure(tag, sub, 400)))) : sub;
     const lines = wrap(n.text, w, size, 600), subs = wrap(n.sub, w, sub, 400);
-    const th = lines.length * lh + (subs.length ? subs.length * slh + 2 : 0);
+    const th = tags.length * slh + lines.length * lh + (subs.length ? subs.length * slh + 2 : 0);
     const need = s.label ? 0 : (th + (hasIcon && !left ? ic + 8 : 0) + 18) / (1 - p[1] - p[3]);
-    return { lines, subs, x, w, y, h, size, sub, lh, slh, th, ic, left, need, s, align: left ? 'left' : 'center' };
+    return { tags, tagSize, lines, subs, x, w, y, h, size, sub, lh, slh, th, ic, left, need, s, align: left ? 'left' : 'center' };
   }
   /** Grow a box to hold its words; never shrink one somebody sized. */
   function fit(n) { if (n.type === 'group' || n.type === 'text') return n; const need = nodeText(n).need; if (need > n.h) n.h = Math.ceil(need / 2) * 2; return n; }
@@ -722,7 +756,7 @@
     }
     const T = nodeText(n), s = T.s;
     const bg = fillMode === 'solid' ? col : fillMode === 'outline' ? th.bg : mix(th.bg, col, th.soft);
-    const ink = fillMode === 'solid' ? inkOn(col) : th.ink, line = fillMode === 'solid' ? mix(col, ink, 0.25) : col;
+    const ink = fillMode === 'solid' ? inkOn(col) : th.ink, line = fillMode === 'solid' ? mix(col, ink, n.worn ? 0.7 : 0.25) : col;
     if (s.path) {
       p.path(s.path(n.x, n.y, n.w, n.h), { fill: bg, stroke: line, width: s.heavy || 1.6, shadow: th.dark || fillMode === 'outline' ? null : 'rgba(12,18,32,0.13)', dash: n.dash ? [6, 5] : null });
       if (s.extra) p.path(s.extra(n.x, n.y, n.w, n.h), { stroke: line, width: 1.5, fill: n.shape === 'component' ? bg : null });
@@ -763,22 +797,24 @@
     const d = iconPath(n.icon); if (d) p.icon(d, x, y, size, col);
   }
   function paintLines(p, T, x, y, align, ink, muted) {
+    for (const l of T.tags) { p.text(l, x, y + T.slh / 2, { size: T.tagSize, weight: 400, align, fill: muted }); y += T.slh; }
     for (const l of T.lines) { p.text(l, x, y + T.lh / 2, { size: T.size, weight: 600, align, fill: ink }); y += T.lh; }
     y += 2;
     for (const l of T.subs) { p.text(l, x, y + T.slh / 2, { size: T.sub, weight: 400, align, fill: muted }); y += T.slh; }
   }
   function drawGroup(p, n, th, col) {
     const size = n.size || 14, k = n.shape || 'area', lane = k === 'lane', lanev = k === 'lanev';
-    p.path(rr(n.x, n.y, n.w, n.h, lane || lanev ? 4 : 14), { fill: mix(th.bg, col, th.soft * (k === 'zone' ? 0.25 : 0.45)), stroke: mix(col, th.bg, k === 'zone' ? 0 : 0.35), width: k === 'zone' ? 1.8 : 1.4, dash: k === 'zone' ? [9, 6] : null });
+    p.path(rr(n.x, n.y, n.w, n.h, lane || lanev ? 4 : 14), { fill: n.wash ? mix(th.bg, n.wash, 0.35) : mix(th.bg, col, th.soft * (k === 'zone' ? 0.25 : 0.45)), stroke: mix(col, th.bg, k === 'zone' ? 0 : 0.35), width: k === 'zone' ? 1.8 : 1.4, dash: k === 'zone' ? [9, 6] : null });
     if (lane || lanev) {
-      p.path(lane ? rr(n.x, n.y, 128, n.h, 4) : rr(n.x, n.y, n.w, 40, 4), { fill: mix(th.bg, col, Math.min(0.9, th.soft * 2)), stroke: mix(col, th.bg, 0.35), width: 1.4 });
-      const lines = wrap(n.text, lane ? 104 : n.w - 24, size, 700); const cx = lane ? n.x + 64 : n.x + n.w / 2, cy = lane ? n.y + n.h / 2 : n.y + 20;
-      lines.forEach((l, i) => p.text(l, cx, cy + (i - (lines.length - 1) / 2) * size * 1.25, { size, weight: 700, fill: th.ink }));
+      p.path(lane ? rr(n.x, n.y, 128, n.h, 4) : rr(n.x, n.y, n.w, 40, 4), { fill: n.wash ? mix(th.bg, n.wash, 0.8) : mix(th.bg, col, Math.min(0.9, th.soft * 2)), stroke: mix(col, th.bg, 0.35), width: 1.4 });
+      const on = n.wash ? inkOn(mix(th.bg, n.wash, 0.8)) : th.ink, lines = wrap((n.tag ? n.tag + '\n' : '') + n.text, lane ? 104 : n.w - 24, size, 700); const cx = lane ? n.x + 64 : n.x + n.w / 2, cy = lane ? n.y + n.h / 2 : n.y + 20;
+      lines.forEach((l, i) => p.text(l, cx, cy + (i - (lines.length - 1) / 2) * size * 1.25, { size, weight: n.tag && !i ? 500 : 700, fill: on }));
       return;
     }
     let x = n.x + 16;
     if (n.icon || n.img) { drawIcon(p, n, x, n.y + 10, 20, col); x += 28; }
-    if (n.text) p.text(n.text, x, n.y + 21, { size, weight: 700, align: 'left', fill: n.fill === 'ink' ? th.ink : mix(col, th.ink, 0.25) });
+    if (n.tag) { p.text(n.tag, x, n.y + 21, { size: size * 0.82, align: 'left', fill: th.muted }); x += measure(n.tag, size * 0.82, 400) + 8; }
+    if (n.text) p.text(n.text, x, n.y + 21, { size, weight: 700, align: 'left', fill: n.fill === 'ink' || n.wash ? th.ink : mix(col, th.ink, 0.25) });
     if (n.sub) p.text(n.sub, x + measure(n.text || '', size, 700) + (n.text ? 10 : 0), n.y + 21, { size: size * 0.82, align: 'left', fill: th.muted });
   }
 
@@ -871,7 +907,7 @@
       if (i >= 0) { to = boxOf(steps[i]); from = i ? boxOf(steps[i - 1]) : bounds; u = ease((q - steps[i].start) / 0.9); if (i === steps.length - 1 && q > steps[i].end) { from = to; to = bounds; u = ease((q - steps[i].end) / 0.9); } }
       const m = (k) => lerp(from[k], to[k], u); return { x: m('x'), y: m('y'), w: m('w'), h: m('h') };
     }
-    const made = { items: o.items, byId, steps, mode, anim, dur, bounds, state, stepAt, view, theme: o.theme, title: o.title || '', subtitle: o.subtitle || '', meta: o.meta || '', overview, stepLabel: o.stepLabel, tune: o.tune };
+    const made = { items: o.items, byId, steps, mode, anim, dur, bounds, state, stepAt, view, theme: o.theme, title: o.title || '', subtitle: o.subtitle || '', meta: o.meta || '', overview, stepLabel: o.stepLabel, tune: o.tune, key: o.key || null };
     /* tune(scene) may change how a scene plays; it travels with every variant made for an export */
     if (o.tune) o.tune(made);
     return made;
@@ -898,14 +934,40 @@
   const PRESETS = { auto: ['The diagram’s own shape'], wide: ['Widescreen 16:9 (slides, video)', 1920, 1080], hd: ['Widescreen 1280 × 720', 1280, 720], square: ['Square 1:1 (LinkedIn)', 1080, 1080], portrait: ['Portrait 4:5 (feeds)', 1080, 1350], tall: ['Vertical 9:16 (stories)', 1080, 1920] };
   function bands(sc, LW, capt) {
     const m = 36, title = sc.title ? 26 + wrap(sc.title, LW - 2 * m, 28, 700, true).length * 36 + (sc.subtitle ? wrap(sc.subtitle, LW - 2 * m, 16, 400).length * 22 : 0) : 0;
-    const cap = capt && sc.steps.length && sc.mode !== 'flow' && sc.anim.caption ? 116 : 0;
-    return { m, top: title ? title + 16 : m, bottom: cap ? cap : sc.meta ? 40 : m, cap };
+    const cap = capt && sc.steps.length && sc.mode !== 'flow' && sc.anim.caption ? 116 : 0, base = cap ? cap : sc.meta ? 40 : m, key = legend(sc, LW - 2 * m);
+    return { m, top: title ? title + 16 : m, bottom: base + (key ? key.h + 24 : 0), base, cap, key };
+  }
+  /**
+   * The key as a panel no wider than W: { w, h, draw(p, x, y) }, or null when
+   * the scene has none. sc.key is { title, items, boxes, lines }: boxes and
+   * lines say which rows it needs.
+   */
+  function legend(sc, W) {
+    const k = sc.key; if (!k || !k.items.length || !(k.boxes || k.lines)) return null;
+    const th = sc.theme, fs = 12.5, lead = 52, pad = 14, RH = 23, cells = k.items.map((i) => ({ i, w: 42 + Math.ceil(measure(i.name, fs, 500)) + 18 })), room = Math.max(120, W - 2 * pad - lead), bands0 = [[]]; let used = 0;
+    for (const c of cells) { const b = bands0[bands0.length - 1]; if (b.length && used + c.w - 18 > room) { bands0.push([c]); used = c.w; } else { b.push(c); used += c.w; } }
+    const rows = [k.boxes && 'Boxes', k.lines && 'Lines'].filter(Boolean), widest = Math.max.apply(null, bands0.map((b) => b.reduce((a, c) => a + c.w, 0)));
+    const w = Math.min(Math.max(widest + lead + 2 * pad - 14, measure(k.title, 13.5, 700) + 2 * pad), W), h = 34 + bands0.length * rows.length * RH + (bands0.length - 1) * 7 + 6;
+    return { w, h, draw(p, x, y) {
+      p.path(rr(x, y, w, h, 6), { fill: th.bg, stroke: mix(th.bg, th.ink, 0.45), width: 1.2 }); p.text(k.title, x + pad, y + 18, { size: 13.5, weight: 700, align: 'left', fill: th.ink });
+      let y0 = y + 34;
+      for (const b of bands0) {
+        rows.forEach((r) => {
+          const cy = y0 + RH / 2 - 1; let cx = x + pad + lead; p.text(r, x + pad, cy, { size: fs, align: 'left', fill: th.muted });
+          for (const c of b) {
+            if (r === 'Boxes') p.path(rr(cx, cy - 7.5, 32, 15, 2), { fill: c.i.fill, stroke: mix(c.i.fill, inkOn(c.i.fill), 0.7), width: 1.2 }); else { const q = seen(c.i.line, th); p.path('M' + r1(cx) + ' ' + r1(cy) + 'H' + r1(cx + 24), { stroke: q, width: 2.4 }); head(p, 'arrow', cx + 32, cy, 0, q, 2, th.bg); }
+            p.text(c.i.name, cx + 40, cy, { size: fs, weight: 500, align: 'left', fill: th.ink }); cx += c.w;
+          }
+          y0 += RH;
+        }); y0 += 7;
+      }
+    } };
   }
   /** Pixel size and the logical size a preset lays the frame out in. */
   function frameSize(sc, preset, longest) {
     const P = PRESETS[preset] || PRESETS.auto; let LW, LH, W, H;
     if (P[1]) { W = P[1]; H = P[2]; const s = Math.min(W, H) / 900; LW = W / s; LH = H / s; }
-    else { LW = Math.max(sc.bounds.w + 72, sc.steps.length && sc.mode !== 'flow' ? 640 : 360); const b = bands(sc, LW, true); LH = sc.bounds.h + b.top + b.bottom + 8;
+    else { LW = Math.max(sc.bounds.w + 72, sc.key ? 780 : sc.steps.length && sc.mode !== 'flow' ? 640 : 360); const b = bands(sc, LW, true); LH = sc.bounds.h + b.top + b.bottom + 8;
       /* a very wide or tall drawing is laid out smaller, so that its title and captions stay in proportion; the pixels stay the same */
       const q = Math.min(1, 1800 / LW, Math.max(1500 / LH, 700 / LW)); W = LW; if (q < 1) { LW *= q; const c = bands(sc, LW, true); LH = sc.bounds.h * q + c.top + c.bottom + 8; } H = LH * W / LW; }
     if (longest) { const k = longest / Math.max(W, H); W *= k; H *= k; }
@@ -936,6 +998,7 @@
     }
     const f = frameView(sc, t, LW, LH, o.still, p.anim);
     p.view(f.x, f.y, f.s, sc.anim.camera && sc.mode !== 'flow' && !p.anim ? { x: 0, y: b.top - 6, w: LW, h: LH - b.top - b.bottom + 12 } : null, () => paintScene(p, sc, t, o.ft));
+    if (b.key) b.key.draw(p, b.m, LH - b.base - b.key.h - (b.cap ? 2 : 0));
     if (b.cap) {
       const y0 = LH - b.cap + 26, n = sc.steps.length;
       if (!p.anim) p.path(rr(b.m, y0 - 8, (LW - 2 * b.m) * clamp(t / sc.dur, 0, 1), 3, 1.5), { fill: th.accent });
@@ -974,6 +1037,8 @@
     const d = blank(); if (!raw || typeof raw !== 'object') return d;
     d.title = str(raw.title, 200); d.subtitle = str(raw.subtitle, 300); d.meta = str(raw.meta, 160);
     d.theme = THEMES[raw.theme] ? raw.theme : 'boardroom'; d.brand = HEX.test(raw.brand || '') ? raw.brand : ''; d.dir = oneOf(raw.dir, ['LR', 'TB', ''], 'LR');
+    if (raw.key && typeof raw.key === 'object') d.key = impactKey(raw.key);
+    const key = d.key || impactKey(), wears = (o, x) => { if (statusOf(key, x.impact)) { o.impact = x.impact; d.key = key; } };
     const seen = new Set();
     for (const n of Array.isArray(raw.nodes) ? raw.nodes.slice(0, 1000) : []) {
       if (!n || typeof n !== 'object') continue; const id = str(String(n.id || ''), 60) || uid('n'); if (seen.has(id)) continue; seen.add(id);
@@ -985,7 +1050,7 @@
       const c = col(n.color); if (c) o.color = c; if (n.fill && n.fill !== 'soft') o.fill = oneOf(n.fill, ['solid', 'outline'], undefined);
       if (n.size) o.size = num(n.size, 15, 8, 72); if (n.badge) o.badge = str(n.badge, 20); if (col(n.badgeColor)) o.badgeColor = col(n.badgeColor);
       if (n.dash) o.dash = true; if (n.bold === false) o.bold = false; if (n.align === 'center') o.align = 'center'; if (n.parent) o.parent = String(n.parent);
-      d.nodes.push(o);
+      if (type !== 'text') wears(o, n); d.nodes.push(o);
     }
     const byId = new Map(d.nodes.map((n) => [n.id, n]));
     for (const n of d.nodes) { let p = n.parent, k = 0; while (p) { const g = byId.get(p); if (!g || g.type !== 'group' || g === n || k++ > 20) { delete n.parent; break; } p = g.parent; } }
@@ -997,7 +1062,7 @@
       if (e.a0) o.a0 = oneOf(e.a0, HEADS.map((h) => h[0]), 'none'); if (e.a1) o.a1 = oneOf(e.a1, HEADS.map((h) => h[0]), 'arrow');
       if (e.flow) o.flow = oneOf(e.flow, FLOWS.map((h) => h[0]), 'dots'); if (e.speed) o.speed = num(e.speed, 1, 0.25, 4); if (e.rev) o.rev = oneOf(e.rev, [1, 2], 0);
       const c = col(e.color); if (c) o.color = c; if (e.width) o.width = num(e.width, 2, 1, 8); if (e.lp !== undefined) o.lp = num(e.lp, 0.5, 0, 1);
-      d.edges.push(o);
+      wears(o, e); d.edges.push(o);
     }
     for (const s of Array.isArray(raw.steps) ? raw.steps.slice(0, 200) : []) if (s && typeof s === 'object') d.steps.push({ id: uid('s'), title: str(s.title, 160), text: str(s.text, 400), secs: num(s.secs, 2.5, 0.8, 30), items: (Array.isArray(s.items) ? s.items : []).map(String).filter((i) => seen.has(i)) });
     const a = raw.anim || {};
@@ -1016,8 +1081,16 @@
     if (s.label === 'below') return { x: n.x, y: n.y, w: n.w, h: Math.max(n.h, (n.shape === 'icon' ? Math.min(n.w, n.h - 42, 64) + 8 : 2 + Math.min(n.w * 0.19, 17) * 4.3 + 8) + T.th) };
     return { x: n.x, y: n.y - (n.badge ? 10 : 0), w: n.w + (n.badge ? 6 : 0), h: n.h + (n.badge ? 10 : 0) };
   }
+  /** The document in the colours of its key: every box and line with a status, dressed. */
+  function dressed(doc, th) { const key = doc.key; if (!key) return doc; const f = (o) => (o.impact ? wear(o, key, th) : o); return Object.assign({}, doc, { nodes: doc.nodes.map(f), edges: doc.edges.map(f) }); }
+  /** What the legend shows for these boxes and lines, or null. */
+  function keyFor(key, nodes, edges) {
+    if (!key || !key.legend) return null; const N = nodes.filter((n) => statusOf(key, n.impact)), E = edges.filter((e) => statusOf(key, e.impact)), on = new Set(N.concat(E).map((o) => o.impact));
+    return on.size ? { title: key.title, items: key.used ? key.items.filter((i) => on.has(i.id)) : key.items, boxes: N.length > 0, lines: E.length > 0 } : null;
+  }
   function diagramScene(doc, geos) {
-    const th = theme(doc.theme, doc.brand), geo = geos || route(doc), items = [], below = new Set();
+    const th = theme(doc.theme, doc.brand), geo = geos || route(doc), key = keyFor(doc.key, doc.nodes, doc.edges); doc = dressed(doc, th);
+    const items = [], below = new Set();
     for (const e of doc.edges) { const q = geo.get(e.id); if (q) { if (q.sa === 'b') below.add(e.from); if (q.sb === 'b') below.add(e.to); } }
     const nums = new Map(); if (doc.anim.numbers) doc.steps.forEach((s, i) => s.items.forEach((id) => { if (geo.has(id) && !nums.has(id)) nums.set(id, i + 1); }));
     for (const g of paintOrder(doc)) items.push({ id: g.id, box: { x: g.x, y: g.y, w: g.w, h: g.h }, quiet: true, draw: (p) => drawNode(p, g, th) });
@@ -1035,7 +1108,7 @@
       const near = []; for (const e of doc.edges) if (add.has(e.id)) near.push(e.from, e.to);
       return Object.assign({}, s, { items: pre.concat(s.items), near });
     });
-    const sc = scene({ items, steps, anim: doc.anim, theme: th, title: doc.title, subtitle: doc.subtitle, meta: doc.meta });
+    const sc = scene({ items, steps, anim: doc.anim, theme: th, title: doc.title, subtitle: doc.subtitle, meta: doc.meta, key });
     sc.geo = geo; return sc;
   }
 
@@ -1069,5 +1142,16 @@
     return steps;
   }
 
-  Object.assign(K, { clamp, lerp, ease, esc, mix, inkOn, contrast, THEMES, COLOUR_NAMES, theme, colour, ICONS, iconPath, guessIcon, measure, wrap, ready, canvasPainter, svgPainter, FLOWS, HEADS, MODES, PRESETS, SHAPES: S, GROUPS, polyline, bezier, at, part, distTo, circle, rr, route, portOn, nodeText, nodeBox, fit, picturesReady, drawNode, drawEdge, edgeLabel, head, flowOf, scene, paintScene, drawFrame, frameView, frameSize, stepMoment, fullMoment, uid, blank, normalise, diagramScene, autoSteps, union });
+  /** One step for each status in use, in the order of the key: a release, told change by change. */
+  function impactSteps(doc) {
+    const key = doc.key; if (!key) return []; const by = new Map(doc.nodes.map((n) => [n.id, n])), first = (id) => ((by.get(id) || {}).text || '').split('\n')[0], out = [], some = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+    for (const i of key.items) {
+      const N = doc.nodes.filter((n) => n.impact === i.id), E = doc.edges.filter((e) => e.impact === i.id); if (!N.length && !E.length) continue;
+      const names = N.map((n) => first(n.id)).concat(E.map((e) => e.text || first(e.from) + ' → ' + first(e.to))).filter(Boolean);
+      out.push({ id: uid('s'), title: i.name.charAt(0).toUpperCase() + i.name.slice(1) + ': ' + [N.length && some(N.length, 'box', 'boxes'), E.length && some(E.length, 'line', 'lines')].filter(Boolean).join(', '), text: names.slice(0, 6).join(', ') + (names.length > 6 ? ' and ' + (names.length - 6) + ' more' : ''), secs: 3.5, items: N.concat(E).map((o) => o.id) });
+    }
+    return out;
+  }
+
+  Object.assign(K, { seen, impactKey, statusOf, statusNamed, wear, dressed, keyFor, legend, impactSteps, clamp, lerp, ease, esc, mix, inkOn, contrast, THEMES, COLOUR_NAMES, theme, colour, ICONS, iconPath, guessIcon, measure, wrap, ready, canvasPainter, svgPainter, FLOWS, HEADS, MODES, PRESETS, SHAPES: S, GROUPS, polyline, bezier, at, part, distTo, circle, rr, route, portOn, nodeText, nodeBox, fit, picturesReady, drawNode, drawEdge, edgeLabel, head, flowOf, scene, paintScene, drawFrame, frameView, frameSize, stepMoment, fullMoment, uid, blank, normalise, diagramScene, autoSteps, union });
 })();
