@@ -211,7 +211,9 @@ const FIXED = [
   { date: '2027-12-15', name: 'Advance tax, third instalment (India)', region: 'india', kind: 'tax', sections: ['india', 'finance'], lead: 7 },
   { date: '2027-12-25', name: 'Christmas', region: 'global', kind: 'festival', sections: ['design', 'image', 'qr', 'time', 'games', 'live'], lead: 14, shop: true },
   { date: '2027-12-31', name: "New Year's Eve: a night in with the family", region: 'global', kind: 'festival', sections: ['games', 'live'], lead: 10 },
-  { date: '2028-01-01', name: 'New Year: new-system resolutions', region: 'global', kind: 'season', sections: ['business', 'utilities', 'time', 'finance'], lead: 5 }
+  { date: '2028-01-01', name: 'New Year: new-system resolutions', region: 'global', kind: 'season', sections: ['business', 'utilities', 'time', 'finance'], lead: 5 },
+  /* checked on 1 January 2027 */
+  { date: '2028-10-17', name: 'Diwali', region: 'india', kind: 'festival', sections: ['qr', 'design', 'image', 'business', 'india', 'games', 'live'], lead: 10, check: true, shop: true }
 ];
 /* Monthly filing days: GSTR-1 (11th) and GSTR-3B (20th) for monthly GST filers; PAYE paid electronically by the 22nd (UK). */
 const MONTHLY = [
