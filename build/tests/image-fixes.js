@@ -563,6 +563,13 @@ const near = (a, b, tol) => a.every((v, i) => i > 2 || Math.abs(v - b[i]) <= tol
       check(order[0] === 'IHDR' && order.indexOf('pHYs') < order.indexOf('IDAT'), '5  pHYs sits before the image data, where PNG requires it', order.join(','));
       const decodes = await Promise.all(outs.map((b) => pixels(p, b, [[0, 0]]).then(() => true, () => false)));
       check(decodes.every(Boolean), '5  the PNGs with the new chunk (and its CRC) still decode');
+      /* where the file was made: in both PNGs, and gone when switched off */
+      const exifOf = (b) => { const c = (pngChunks(b) || []).find((x) => x.type === 'eXIf'); return c ? c.data.toString('latin1') : ''; };
+      check(outs.every((b) => /Generated on 1234Tools\.com by MVR IT Services Ltd \(MANTHANI\)/.test(exifOf(b)) && /All rights reserved\. The photograph belongs to its owner/.test(exifOf(b))), '5  both files say where they were made, and that the photo is its owner\'s', exifOf(outs[0]));
+      await change(p, 'details', 'off');
+      outs = await resultBytes(p);
+      check(outs.every((b) => !/1234Tools/.test(b.toString('latin1'))), '5  …and nothing is written with File details off');
+      await change(p, 'details', 'on');
       /* keep: the colour does nothing, and the page says the background is as photographed */
       await change(p, 'format', 'image/jpeg');
       await change(p, 'sheet', 'single');
@@ -585,6 +592,44 @@ const near = (a, b, tol) => a.every((v, i) => i > 2 || Math.abs(v - b[i]) <= tol
       check(red.px.every((c) => near(c, [0xff, 0x33, 0x00], 14)), '5  another colour re-composites without running the model again', JSON.stringify(red.px));
       rows = await stats(p);
       check(/replaced with #FF3300/.test(stat(rows, 'Background') || ''), '5  the page says the background was replaced', stat(rows, 'Background'));
+      /* the sliders change the person, not the colour chosen behind them */
+      const wait5 = (fn, arg) => p.waitForFunction(fn, { timeout: 120000 }, arg);
+      const firstSrc = () => p.$eval('.pp-results img', (i) => i.src);
+      let was = await firstSrc();
+      const face0 = (await pixels(p, outs[0], [[301, 260]])).px[0];
+      await p.evaluate(() => { const r = document.querySelector('.pp-adjust input'); r.value = 30; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); });
+      await wait5((o) => { const i = document.querySelector('.pp-results img'); return i && i.src !== o; }, was);
+      outs = await resultBytes(p);
+      const lit = await pixels(p, outs[0], [[3, 3], [301, 260]]);
+      check(near(lit.px[0], [0xff, 0x33, 0x00], 14) && lit.px[1][1] > face0[1] + 8, '5  Brightness lifts the face and leaves the new background alone', JSON.stringify([face0, lit.px]));
+      check(/refuses photos altered by software/.test((await msg(p)).text), '5  …and the page says India refuses altered photos', (await msg(p)).text);
+      check(!p.__errors.length, '5  no page errors', p.__errors.join(' | '));
+      await p.close();
+    }
+    if (want(5)) {
+      /* turning, and the photo check: the sample passport photo, laid on its side */
+      const p = await open(browser, '/image/passport-photo/');
+      await setCtl(p, 'preset', 'uk-passport'); await setCtl(p, 'sheet', 'single');
+      const b64 = fs.readFileSync(path.join(SAMPLES, 'passport.jpg')).toString('base64');
+      const side = await p.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalHeight; c.height = i.naturalWidth; const x = c.getContext('2d'); x.translate(0, c.height); x.rotate(-Math.PI / 2); x.drawImage(i, 0, 0); return c.toDataURL('image/jpeg', 0.92).split(',')[1]; }, b64);
+      fs.writeFileSync(path.join(OUT, 'pp-side.jpg'), Buffer.from(side, 'base64'));
+      const checkIt = async () => { await p.click('.pp-auto'); await p.waitForSelector('.pp-rows .is-ok, .pp-rows .is-bad', { timeout: 120000 }); await sleep(1500); };
+      await upload(p, [path.join(SAMPLES, 'passport.jpg')]); await checkIt();
+      const bad = await p.$$eval('.pp-rows .is-bad', (l) => l.map((x) => x.textContent));
+      check(!bad.length, '5  a proper passport photo passes every check', bad.join(' | '));
+      const upright = (await resultBytes(p))[0];
+      await upload(p, [path.join(OUT, 'pp-side.jpg')]); await checkIt();
+      const fixed = (await resultBytes(p))[0];
+      const at = [[206, 120], [100, 480], [150, 270], [260, 270], [206, 390]];
+      const A = await pixels(p, upright, at), B = await pixels(p, fixed, at);
+      check(A.px.every((c, i) => near(c, B.px[i], 30)), '5  the same photo on its side is turned upright and framed the same', JSON.stringify([A.px, B.px]));
+      const turnTo = async (name) => { const o = await p.$eval('.pp-results img', (i) => i.src); await p.evaluate((n) => [...document.querySelectorAll('.crop-tools button')].find((b) => b.textContent === n).click(), name); await p.waitForFunction((s) => { const i = document.querySelector('.pp-results img'); return i && i.src !== s; }, { timeout: 60000 }, o); await sleep(400); return (await resultBytes(p))[0]; };
+      const m = await pixels(p, await turnTo('Mirror'), at.map(([x, y]) => [412 - x, y]));
+      check(m.px.every((c, i) => near(c, B.px[i], 30)), '5  Mirror flips it left to right', JSON.stringify(m.px));
+      await turnTo('Mirror');
+      for (let k = 0; k < 3; k++) await turnTo('⟳ 90°');
+      const r1 = await turnTo('⟳ 90°'), again = await pixels(p, r1, at);
+      check(again.w === 413 && again.h === 531, '5  four quarter turns still give a 413×531 photo', again.w + '×' + again.h);
       check(!p.__errors.length, '5  no page errors', p.__errors.join(' | '));
       await p.close();
     }

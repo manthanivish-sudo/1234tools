@@ -826,12 +826,13 @@ module.exports = {
       'To print, millimetres become pixels at a set resolution: at 300 dots per inch, 35 mm is 413 pixels.'
     ],
     howItWorks: {
-      text: 'The tool holds 43 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page. Your photo is scaled to cover the frame and placed where you drag it, or where a 1.5 MB face-finding model on your device puts it.',
+      text: 'The tool holds 43 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page. You place the photo by dragging, or face models on your device (5 MB) do it.',
       points: [
         'Pixels are `round(mm ÷ 25.4 × 300)`: 35×45 mm is 413×531, the US 2×2 inch photo 600×600 (50.8 mm), India’s 51 mm visa photo 602×602, which prints at 50.97 mm.',
         'The head guide uses the issuer’s published figure, or the ICAO 70–80% where there is none.',
         'The print sheet is 6×4 inches (1800×1200) or A4 (2480×3508), with as many copies as fit and thin cutting lines.',
         'Files are JPEG or PNG and say 300 DPI inside; “under N KB” finds the highest JPEG quality that fits.',
+        'The check looks for glasses, a smile, closed eyes and uneven light. On 237 new faces it found all 43 pairs of glasses and wrongly reported 9.',
         'Replace cuts the person out with MODNet, a 25 MB model served from this site.'
       ]
     },
@@ -839,13 +840,13 @@ module.exports = {
       text: 'From a 1600×1067 portrait, the UK preset gave a 413×531 single photo of 79.7 KB as JPEG and 288.4 KB as PNG. The 6×4 sheet held 8 copies and weighed 671.4 KB; the A4 sheet held 30 copies at 2480×3508 and weighed 2.45 MB. With a limit of 50 KB the JPEG came to 45.1 KB at quality 89. India’s 602×602 square fitted 2 copies on a 6×4 sheet.'
     },
     uses: [
-      ['Kiosk or lab prints', 'Take the 6×4 sheet to a print service and cut the copies out along the grey lines.'],
+      ['Kiosk or lab prints', 'Print the 6×4 sheet and cut along the grey lines.'],
       ['Portal uploads', 'Upload the single JPEG under the KB limit the form states.'],
       ['Visa applications', 'Pick the destination’s own document when its photo differs.']
     ],
     mistakes: [
-      'Shooting too close or off-centre. Dragging cannot add what the shot lacks; stand back from a plain wall.',
-      'Printing the sheet with “fit to page”. Any scaling changes the millimetre size of every copy; print at 100%.'
+      'Shooting too close. Dragging cannot add what the shot lacks; stand back.',
+      'Printing the sheet with “fit to page”, which changes every copy’s size; print at 100%.'
     ],
     faq: [
       { q: 'What size is a UK passport photo in pixels?', a: 'At 300 DPI, 35×45 mm is 413×531 pixels. The UK online application has its own digital rules; read them first.' },

@@ -504,7 +504,7 @@ const PASS_SIZES = [
       'Countries agree on the frame but not on every detail: head height, background shade and whether glasses are allowed differ. If you are applying to one country, use its page below, which follows that issuer’s own figures.'
     ] },
     keywords: ['passport photo 35x45', '35x45 mm photo', '35 x 45 passport size photo', '3.5 x 4.5 cm photo'],
-    steps: ['Choose a front-facing photo against a plain, light wall.', 'Press “Frame my face automatically”, or drag and zoom until the chin sits on the gold line.', 'Check the head between the dashed lines.', 'Download the photo and the 6 × 4 in sheet for a photo shop print.'],
+    steps: ['Choose a front-facing photo against a plain, light wall.', 'Press “Check and frame my photo”, or drag and zoom until the chin sits on the gold line.', 'Check the head between the dashed lines.', 'Download the photo and the 6 × 4 in sheet for a photo shop print.'],
     faq: [
       { q: 'How many pixels is a 35 × 45 mm photo?', a: 'At 300 DPI, the usual print resolution, 413 × 531 pixels. Online forms that ask for a 35 × 45 photo usually expect about that, or the same shape at a larger size.' },
       { q: 'Can I print the photo at home or in a shop?', a: 'Yes. The 6 × 4 in sheet is the standard photo print size any shop or kiosk prints, with copies laid out and cutting gaps between them; an A4 sheet is under Output for a home printer.' },

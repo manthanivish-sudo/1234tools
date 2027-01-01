@@ -6,6 +6,10 @@
  * page uses ICAO 9303's 70–80% of the height, and says so), eyes ([min, max]
  * mm from the bottom edge, only where published), bg (the background the
  * issuer asks for) and source (the issuer's own page the figures come from).
+ * noEdit marks an issuer whose published rules refuse photos altered by
+ * software (read 1 January 2027: gov.uk digital photo rules; travel.state.gov
+ * passport photos; the Indian missions' ICAO photo guidelines), and note is
+ * one more thing to know about that document.
  *
  * Compiled 6 October 2026. The sizes marked "searched" were re-read from the
  * issuer's page that day; the rest are the issuers' long-standing published
@@ -13,15 +17,15 @@
  */
 window.MVRPassportPresets = [
   /* India */
-  { id: 'in-2x2', name: 'India visa / OCI / passport abroad (2×2 in)', w: 51, h: 51, head: [25.4, 34.9], eyes: null, bg: 'plain white or off-white', source: 'https://indianvisaonline.gov.in/evisa/images/Photo_Spec_FINAL.pdf' },
-  { id: 'in-passport', name: 'India passport (Passport Seva, 4.5×3.5 cm)', w: 35, h: 45, head: null, eyes: null, bg: 'plain white', source: 'https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicantInstructionsBooklet.pdf' },
+  { id: 'in-2x2', name: 'India visa / OCI / passport abroad (2×2 in)', w: 51, h: 51, head: [25.4, 34.9], eyes: null, bg: 'plain white or off-white', noEdit: true, source: 'https://indianvisaonline.gov.in/evisa/images/Photo_Spec_FINAL.pdf' },
+  { id: 'in-passport', name: 'India passport (Passport Seva, 4.5×3.5 cm)', w: 35, h: 45, head: null, eyes: null, bg: 'plain white', noEdit: true, source: 'https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicantInstructionsBooklet.pdf' },
   { id: 'in-pan', name: 'India PAN card', w: 25, h: 35, head: null, eyes: null, bg: 'plain white', source: 'https://www.protean-tinpan.com/services/pan/pan-index.html' },
   /* United States */
-  { id: 'us-passport', name: 'US passport', w: 50.8, h: 50.8, head: [25.4, 34.9], eyes: [28.6, 34.9], bg: 'plain white or off-white', source: 'https://travel.state.gov/content/travel/en/passports/how-apply/photos.html' },
+  { id: 'us-passport', name: 'US passport', w: 50.8, h: 50.8, head: [25.4, 34.9], eyes: [28.6, 34.9], bg: 'plain white or off-white', noEdit: true, source: 'https://travel.state.gov/content/travel/en/passports/how-apply/photos.html' },
   { id: 'us-visa', name: 'US visa', w: 50.8, h: 50.8, head: [25.4, 34.9], eyes: [28.6, 34.9], bg: 'plain white or off-white', source: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html' },
   { id: 'us-green-card', name: 'US green card / immigrant visa', w: 50.8, h: 50.8, head: [25.4, 34.9], eyes: [28.6, 34.9], bg: 'plain white or off-white', source: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html' },
   /* United Kingdom and Ireland */
-  { id: 'uk-passport', name: 'UK passport', w: 35, h: 45, head: [29, 34], eyes: null, bg: 'plain cream or light grey', source: 'https://www.gov.uk/photos-for-passports' },
+  { id: 'uk-passport', name: 'UK passport', w: 35, h: 45, head: [29, 34], eyes: null, bg: 'plain cream or light grey', noEdit: true, note: 'This size is for printed photos. For an online UK application, upload the photo as you took it: HM Passport Office asks for at least 600×750 pixels, and crops it for you.', source: 'https://www.gov.uk/photos-for-passports' },
   { id: 'ie-passport', name: 'Ireland passport', w: 35, h: 45, head: null, eyes: null, bg: 'plain white or light grey', source: 'https://www.ireland.ie/en/dfa/passports/passport-photo-guidelines/' },
   /* Europe */
   { id: 'schengen', name: 'Schengen visa', w: 35, h: 45, head: [32, 36], eyes: null, bg: 'plain light (white or light grey)', source: 'https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy/applying-schengen-visa_en' },

@@ -1084,6 +1084,27 @@ module.exports = function ({ claim, manual, kit: K }) {
     const row = K.img.stat(await K.img.stats(p), 'Source of these sizes') || '';
     return [ps.length === 43 && !bad.length && row.length > 0, ps.length + ' presets, ' + bad.length + ' without a source; Source row: ' + row];
   }));
+  claim(PP, 'point', 'The check looks for glasses, a smile, closed eyes and uneven light. On 237 new faces it found all 43 pairs of glasses and wrongly reported 9.', 'the counts are the ones in build/passport/README.md; passport.jpg passes every line, and dark frames drawn over its eyes are reported', B, async () => within(PP, async (p) => {
+    const md = fs.readFileSync(path.join(__dirname, '..', '..', 'passport', 'README.md'), 'utf8');
+    const counts = /237 faces/.test(md) && /43 of 43 found, 9 of 193 false/.test(md);
+    const run = (frames) => p.evaluate(async (frames) => {
+      const load = (u) => new Promise((r, j) => { const e = document.createElement('script'); e.src = u; e.onload = r; e.onerror = j; document.head.appendChild(e); });
+      if (!window.MVRPassportChecks) { await load('/engine/aiimg-core.js'); await load('/engine/img-passport-checks.js'); }
+      const b = await (await fetch('/build/promo/samples/passport.jpg')).blob(), i = await createImageBitmap(b);
+      const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+      const C = window.MVRPassportChecks;
+      if (frames) {
+        const m = await C.measure(window.AIImg.loadSession, c), A = m.points.eyeA, Z = m.points.eyeB, d = Math.hypot(Z.x - A.x, Z.y - A.y);
+        x.translate(A.x, A.y); x.rotate(Math.atan2(Z.y - A.y, Z.x - A.x)); x.lineWidth = d * 0.035; x.strokeStyle = '#181818';
+        for (const u of [-0.06, 0.58]) x.strokeRect(u * d, -0.15 * d, 0.48 * d, 0.34 * d);
+        /* the bridge, and the arms back to the ears: a pair without arms is not one anybody wears */
+        x.beginPath(); for (const [a, b] of [[0.42, 0.58], [-0.06, -0.2], [1.06, 1.2]]) { x.moveTo(a * d, -0.07 * d); x.lineTo(b * d, -0.07 * d); } x.stroke();
+      }
+      return C.verdicts(await C.measure(window.AIImg.loadSession, c)).filter((r) => !r.ok).map((r) => r.id);
+    }, frames);
+    const bare = await run(false), framed = await run(true);
+    return [counts && !bare.length && framed.includes('glasses'), 'README counts ' + counts + '; as taken: [' + bare + ']; with frames drawn on: [' + framed + ']'];
+  }));
   claim(PP, 'dfaq', 'At 300 DPI, 35×45 mm is 413×531 pixels.', 'the UK preset\'s photo', B, async () => within(PP, async (p) => {
     await K.img.set(p, 'preset', 'uk-passport'); await K.img.set(p, 'sheet', 'single');
     await K.img.upload(p, [S('portrait.jpg')]);

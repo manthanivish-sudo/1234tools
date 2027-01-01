@@ -1493,12 +1493,15 @@ function exifForRedraw(tiff, opts = {}) {
 
 /**
  * A new, minimal EXIF block (big-endian TIFF) holding only the fields
- * given: Orientation (a number), Artist and Copyright (text). Used to keep
- * just those when everything else is stripped.
+ * given: Orientation (a number), ImageDescription, Software, Artist and
+ * Copyright (text). Used to keep just some when everything else is stripped,
+ * and to say where a file was made.
  */
 function buildExif(fields) {
   const entries = [];
+  if (fields.ImageDescription) entries.push({ tag: 0x010e, type: 2, text: fields.ImageDescription });
   if (fields.Orientation) entries.push({ tag: 0x0112, type: 3, short: fields.Orientation });
+  if (fields.Software) entries.push({ tag: 0x0131, type: 2, text: fields.Software });
   if (fields.Artist) entries.push({ tag: 0x013b, type: 2, text: fields.Artist });
   if (fields.Copyright) entries.push({ tag: 0x8298, type: 2, text: fields.Copyright });
   entries.sort((a, b) => a.tag - b.tag);

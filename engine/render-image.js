@@ -2888,6 +2888,7 @@
         say('The cut-out model could not be loaded' + (e && e.message ? ' (' + e.message + ')' : '') + '. Choose “Keep the photo’s background”, or try again when you are online.', 'error');
         return null;
       }
+      const clear = colour === null;                  // null: leave the background transparent
       const rgb = (/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(colour) || [0, 'ff', 'ff', 'ff']).slice(1).map(v => parseInt(v, 16));
       const c = el('canvas');
       c.width = nw; c.height = nh;
@@ -2897,6 +2898,7 @@
       const px = d.data, a = m.alpha;
       for (let i = 0, j = 0; i < a.length; i++, j += 4) {
         const k = a[i];
+        if (clear) { px[j + 3] = Math.round(255 * k); continue; }
         px[j] = px[j] * k + rgb[0] * (1 - k);
         px[j + 1] = px[j + 1] * k + rgb[1] * (1 - k);
         px[j + 2] = px[j + 2] * k + rgb[2] * (1 - k);

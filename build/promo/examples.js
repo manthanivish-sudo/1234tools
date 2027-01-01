@@ -32,7 +32,8 @@
  *   pdf-make   fields? {controlKey: value}    presses Create PDF, renders page 1 (page1.png)
  *   pdf-edit   sample invoice|letter|report, options?   makes the sample with the site's
  *                                       own generators, runs the tool, renders before/after
- *   image      sample portrait|passport|product|street|landscape|pet|food|document|group, options?
+ *   image      sample portrait|passport|product|street|landscape|pet|food|document|group, options?, press?
+ *                                       (press: a selector clicked once the photo is in; waits for a new result)
  *   video      sample speech            Auto Captions on a clip with real speech
  *   schematic  input, output, sampleIn?, sampleOut?   nothing is run
  *
@@ -63,7 +64,7 @@ const CHROME = process.env.PROMO_CHROME || 'C:/Program Files/Google/Chrome/Appli
 const SAMPLES = path.join(__dirname, 'samples');
 const SAMPLE_NAMES = ['portrait', 'passport', 'product', 'street', 'landscape', 'pet', 'food', 'document', 'group'];
 const SAMPLE_WORDS = {
-  portrait: 'a portrait', passport: 'a head-and-shoulders photo taken outdoors', product: 'a product photo of a coffee cup', street: 'a street photo', landscape: 'a landscape',
+  portrait: 'a portrait', passport: 'a photo taken against a plain wall', product: 'a product photo of a coffee cup', street: 'a street photo', landscape: 'a landscape',
   pet: 'a photo of a dog', food: 'a food photo', document: 'a photo of a receipt', group: 'a group photo'
 };
 const PORT_MIN = 8740, PORT_MAX = 8749;
@@ -968,7 +969,14 @@ async function driveImage(c) {
   }, { timeout: 120000 });
   await wait(600);
   /* croppers and redactors: drag an area, as a person does (a ratio only applies to a drag) */
-  const sel = await page.$('.tool-io .image-stage canvas.select-canvas');
+  const shown = () => page.$$eval('.tool-io .image-stage .image-card img.image-preview', (l) => l.map((i) => i.src));
+  if (spec.press) {
+    const old = await shown();
+    await page.click(spec.press);
+    await page.waitForFunction((o) => { const l = [...document.querySelectorAll('.tool-io .image-stage .image-card img.image-preview')]; return l.length >= o.length && l.every((i) => i.src && o.indexOf(i.src) < 0); }, { timeout: 120000 }, old);
+    await wait(800);
+  }
+  const sel = spec.press ? null : await page.$('.tool-io .image-stage canvas.select-canvas');
   if (sel) {
     const area = Object.assign({ x0: 0.2, y0: 0.15, x1: 0.8, y1: 0.85 }, spec.area || {});
     await sel.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));

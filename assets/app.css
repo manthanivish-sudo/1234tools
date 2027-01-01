@@ -5307,6 +5307,22 @@ article.tool[data-tool="image-to-text"] .code-out { white-space: pre-wrap; overf
 .pp-view { cursor: grab; touch-action: none; }
 .pp-view:active { cursor: grabbing; }
 .pp-legend { margin: 0; max-width: 60ch; font-size: .8rem; color: var(--text-3); text-align: center; }
+.pp-note { color: var(--text-2); }
+.pp-adjust, .pp-check { width: 100%; max-width: 680px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.pp-adjust summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.pp-adjust .crop-tools { margin-top: 8px; }
+.pp-warn { margin: 8px 0 0; font-size: .8rem; color: var(--text-2); }
+.pp-check .pp-legend { text-align: left; }
+.pp-check h3 { margin: 0 0 8px; font-size: .95rem; }
+.pp-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: .86rem; text-align: left; }
+.pp-rows li { display: flex; gap: 10px; align-items: flex-start; }
+.pp-mark { flex: 0 0 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: .76rem; font-weight: 700; background: rgba(127,127,127,.18); }
+.pp-rows .is-ok .pp-mark { background: #15803d; color: #fff; }
+.pp-rows .is-bad .pp-mark { background: #b45309; color: #fff; }
+.pp-rows .is-bad { font-weight: 600; }
+.pp-rules { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 14px 0; padding: 0; list-style: none; }
+.pp-rules li { margin: 0; font-size: .82rem; text-align: center; }
+.pp-rules svg { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 6px; }
 .pp-results { grid-column: 1 / -1; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 @media (max-width: 640px) {
   .crop-nums { grid-template-columns: repeat(2, 1fr); width: 100%; }

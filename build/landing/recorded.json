@@ -85,100 +85,100 @@
   "q": "80"
  },
  "passport-photo-35x45mm": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "passport-photo-2x2-inch": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "600 × 600",
-  "out": "97.6 KB",
-  "sheet": "1800 × 1200, 262.0 KB"
+  "out": "105.2 KB",
+  "sheet": "1800 × 1200, 232.8 KB"
  },
  "passport-photo-51x51mm": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "602 × 602",
-  "out": "116.8 KB",
-  "sheet": "1800 × 1200, 263.5 KB"
+  "out": "107.3 KB",
+  "sheet": "1800 × 1200, 234.0 KB"
  },
  "uk-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "india-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "schengen-visa-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "france-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "spain-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "307 × 378",
-  "out": "47.0 KB",
-  "sheet": "1800 × 1200, 749.4 KB"
+  "out": "40.8 KB",
+  "sheet": "1800 × 1200, 644.4 KB"
  },
  "netherlands-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "turkey-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "591 × 709",
-  "out": "135.9 KB",
-  "sheet": "1800 × 1200, 438.3 KB"
+  "out": "118.1 KB",
+  "sheet": "1800 × 1200, 376.4 KB"
  },
  "canada-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "591 × 827",
-  "out": "152.0 KB",
-  "sheet": "1800 × 1200, 485.4 KB"
+  "out": "130.7 KB",
+  "sheet": "1800 × 1200, 414.3 KB"
  },
  "brazil-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "591 × 827",
-  "out": "152.0 KB",
-  "sheet": "1800 × 1200, 485.4 KB"
+  "out": "130.7 KB",
+  "sheet": "1800 × 1200, 414.3 KB"
  },
  "australia-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "china-visa-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "390 × 567",
-  "out": "71.6 KB",
-  "sheet": "1800 × 1200, 624.0 KB"
+  "out": "65.0 KB",
+  "sheet": "1800 × 1200, 554.4 KB"
  },
  "hong-kong-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "472 × 591",
-  "out": "88.6 KB",
-  "sheet": "1800 × 1200, 575.9 KB"
+  "out": "76.5 KB",
+  "sheet": "1800 × 1200, 490.9 KB"
  },
  "singapore-passport-photo": {
-  "in": "238.5 KB",
+  "in": "198.9 KB",
   "dims": "413 × 531",
-  "out": "74.8 KB",
-  "sheet": "1800 × 1200, 632.0 KB"
+  "out": "64.2 KB",
+  "sheet": "1800 × 1200, 541.9 KB"
  },
  "compress-pdf-to-100kb": {
   "in": "975.7 KB",

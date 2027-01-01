@@ -258,9 +258,9 @@ module.exports = {
     pain: 'The photo booth is across town and the application closes on Friday. Your phone takes a better photo anyway.',
     usual: ['Photo booths that charge for one strip', 'Apps that hold the download for payment', 'Cropping to 35×45 mm by guesswork'],
     promise: 'Pick the document. Get the right size on a 6×4 or A4 sheet.',
-    steps: ['Drop in a front-facing photo', 'Pick the document type', 'Print the sheet'],
+    steps: ['Drop in a front-facing photo', 'Pick the document, then check and frame it', 'Print the sheet'],
     proof: ['Free', 'Nothing uploaded', 'No watermark'],
-    example: { kind: 'image', sample: 'passport', options: { bgmode: 'replace', bg: '#ffffff', sheet: 'both' } },
+    example: { kind: 'image', sample: 'passport', options: { preset: 'uk-passport', sheet: 'both' }, press: '.pp-auto' },
     howTo: 'How to make passport photos at home',
     cta: 'Make passport photos'
   },
