@@ -1077,12 +1077,12 @@ module.exports = function ({ claim, manual, kit: K }) {
   const PP = '/image/passport-photo/';
   const presets = () => K.once('img:presets', () => within(PP, (p) => p.evaluate(() => (window.MVRPassportPresets || []).map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, source: x.source })))));
   const sheetCopies = (caps, re) => { const c = caps.find((x) => re.test(x)) || ''; return (c.match(/(\d+) copies/) || [])[1]; };
-  claim(PP, 'works', 'The tool holds 43 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page.', 'the preset table: 43 documents, each with an https source and a size; the Source row names it', B, async () => within(PP, async (p) => {
+  claim(PP, 'works', 'The tool holds 44 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page.', 'the preset table: 44 documents, each with an https source and a size; the Source row names it', B, async () => within(PP, async (p) => {
     const ps = await presets();
     const bad = ps.filter((x) => !(/^https?:\/\//.test(x.source || '') || x.id === 'stamp') || !(x.w > 0 && x.h > 0));
     await K.img.upload(p, [S('portrait.jpg')]); await idle(p);
     const row = K.img.stat(await K.img.stats(p), 'Source of these sizes') || '';
-    return [ps.length === 43 && !bad.length && row.length > 0, ps.length + ' presets, ' + bad.length + ' without a source; Source row: ' + row];
+    return [ps.length === 44 && !bad.length && row.length > 0, ps.length + ' presets, ' + bad.length + ' without a source; Source row: ' + row];
   }));
   claim(PP, 'point', 'The check looks for glasses, a smile, closed eyes and uneven light. On 237 new faces it found all 43 pairs of glasses and wrongly reported 9.', 'the counts are the ones in build/passport/README.md; passport.jpg passes every line, and dark frames drawn over its eyes are reported', B, async () => within(PP, async (p) => {
     const md = fs.readFileSync(path.join(__dirname, '..', '..', 'passport', 'README.md'), 'utf8');

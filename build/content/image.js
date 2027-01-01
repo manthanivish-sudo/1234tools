@@ -826,7 +826,7 @@ module.exports = {
       'To print, millimetres become pixels at a set resolution: at 300 dots per inch, 35 mm is 413 pixels.'
     ],
     howItWorks: {
-      text: 'The tool holds 43 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page. You place the photo by dragging, or face models on your device (5 MB) do it.',
+      text: 'The tool holds 44 documents with their sizes at 300 DPI; all but a generic stamp size name the issuer’s page. You place the photo by dragging, or face models on your device (5 MB) do it.',
       points: [
         'Pixels are `round(mm ÷ 25.4 × 300)`: 35×45 mm is 413×531, the US 2×2 inch photo 600×600 (50.8 mm), India’s 51 mm visa photo 602×602, which prints at 50.97 mm.',
         'The head guide uses the issuer’s published figure, or the ICAO 70–80% where there is none.',

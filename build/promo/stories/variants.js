@@ -225,8 +225,8 @@ module.exports = {
     hook: 'The wall behind you is white. The UK wants cream or grey.',
     pain: 'A photo framed for a Schengen visa can come out too tight for a British passport, and a bright wall is the wrong shade.',
     usual: ['A booth at the post office', 'Photo apps that charge to download', 'Standing at a cream wall that does not exist'],
-    promise: 'Frames to 35 × 45 mm with the head 29 to 34 mm, and can swap the background for light grey.',
-    steps: ['Drop in a front-facing photo', 'Let it replace the wall with light grey', 'Download the photo and 6 × 4 in sheet'],
+    promise: 'Frames to 35 × 45 mm with the head 29 to 34 mm, and checks for glasses, a smile and shadows.',
+    steps: ['Drop in a front-facing photo', 'Check and frame it', 'Download the photo and 6 × 4 in sheet'],
     proof: FREE,
     howTo: 'How to make a UK passport photo',
     cta: 'Make a UK passport photo'

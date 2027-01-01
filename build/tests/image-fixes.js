@@ -623,6 +623,16 @@ const near = (a, b, tol) => a.every((v, i) => i > 2 || Math.abs(v - b[i]) <= tol
       const at = [[206, 120], [100, 480], [150, 270], [260, 270], [206, 390]];
       const A = await pixels(p, upright, at), B = await pixels(p, fixed, at);
       check(A.px.every((c, i) => near(c, B.px[i], 30)), '5  the same photo on its side is turned upright and framed the same', JSON.stringify([A.px, B.px]));
+      /* India's online upload: a size in pixels, and nothing to print even when sheets are asked for */
+      await setCtl(p, 'sheet', 'all'); await change(p, 'preset', 'in-upload');
+      await upload(p, [path.join(SAMPLES, 'passport.jpg')]); await checkIt();
+      const up = await resultBytes(p), ud = await pixels(p, up[0], [[0, 0]]), ur = await stats(p);
+      check(up.length === 1 && ud.w === 630 && ud.h === 810 && isJpeg(up[0]), '5  India online upload: one JPEG of 630×810, no print sheet', up.length + ' file(s), ' + ud.w + '×' + ud.h);
+      check(stat(ur, 'Upload size') === '630×810 px' && !stat(ur, 'Print size') && /80–85% of the height/.test(stat(ur, 'Head height asked for') || ''), '5  …described in pixels and per cent, not millimetres', JSON.stringify(ur));
+      const hp = /Head height about (\d+)% of the photo/.exec((await msg(p)).text);
+      check(!!hp && hp[1] >= 80 && hp[1] <= 85, '5  …and the head is framed at 80–85% of the height', (await msg(p)).text);
+      await setCtl(p, 'sheet', 'single'); await change(p, 'preset', 'uk-passport');
+      await upload(p, [path.join(OUT, 'pp-side.jpg')]); await checkIt();
       const turnTo = async (name) => { const o = await p.$eval('.pp-results img', (i) => i.src); await p.evaluate((n) => [...document.querySelectorAll('.crop-tools button')].find((b) => b.textContent === n).click(), name); await p.waitForFunction((s) => { const i = document.querySelector('.pp-results img'); return i && i.src !== s; }, { timeout: 60000 }, o); await sleep(400); return (await resultBytes(p))[0]; };
       const m = await pixels(p, await turnTo('Mirror'), at.map(([x, y]) => [412 - x, y]));
       check(m.px.every((c, i) => near(c, B.px[i], 30)), '5  Mirror flips it left to right', JSON.stringify(m.px));

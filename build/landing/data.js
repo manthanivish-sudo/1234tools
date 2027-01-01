@@ -510,7 +510,7 @@ const PASS_SIZES = [
       { q: 'Can I print the photo at home or in a shop?', a: 'Yes. The 6 × 4 in sheet is the standard photo print size any shop or kiosk prints, with copies laid out and cutting gaps between them; an A4 sheet is under Output for a home printer.' },
       { q: 'Is the background replaced?', a: 'Only if you ask: choose “Replace with the colour below” and the subject is cut out on your device with a small model, then put on the colour you pick.' }
     ],
-    example: { text: 'A head-and-shoulders photo of 1200 × 1296 pixels, framed where the tool first placed it, became a 35 × 45 mm photo of {dims}, a JPEG of {out}, and a 6 × 4 in print sheet of {sheet}.' }
+    example: { text: 'A head-and-shoulders photo of 960 × 1280 pixels, framed where the tool first placed it, became a 35 × 45 mm photo of {dims}, a JPEG of {out}, and a 6 × 4 in print sheet of {sheet}.' }
   }),
   passSize({
     slug: 'passport-photo-2x2-inch', presetId: 'us-passport', short: '2 × 2 in',
@@ -522,13 +522,13 @@ const PASS_SIZES = [
       'Digital uploads for a US passport renewal or a visa want a square JPEG of at least 600 × 600 pixels, which is exactly what this page saves at 300 DPI.'
     ] },
     keywords: ['2x2 photo', '2x2 inch passport photo', 'us passport photo', '600x600 photo'],
-    steps: ['Choose a photo taken against a white or off-white wall.', 'Frame the face automatically or by hand to the guide lines.', 'Keep the background white or replace it.', 'Download the 600 × 600 photo, or the sheet to print.'],
+    steps: ['Choose a photo taken against a white or off-white wall.', 'Frame the face automatically or by hand to the guide lines.', 'Retake it if the background is not plain: the US refuses photos altered by software.', 'Download the 600 × 600 photo, or the sheet to print.'],
     faq: [
       { q: 'Is a 2 × 2 inch photo 600 × 600 pixels?', a: 'At 300 DPI, yes: two inches times 300. The US online renewal asks for at least 600 × 600.' },
       { q: 'Can I use this for the US visa and green card too?', a: 'Yes. The tool also lists the US visa and the immigrant visa, which share the same size and head guide; choose them under Document if you prefer the name to match.' },
       { q: 'May I wear glasses?', a: 'Not in a US passport photo since 2016, unless a doctor’s note explains why. This page does not check that; it only frames the photo.' }
     ],
-    example: { text: 'A 1200 × 1296 head-and-shoulders photo became a 2 × 2 inch photo of {dims}, a JPEG of {out}; the 6 × 4 in sheet for printing it was {sheet}.' }
+    example: { text: 'A 960 × 1280 head-and-shoulders photo became a 2 × 2 inch photo of {dims}, a JPEG of {out}; the 6 × 4 in sheet for printing it was {sheet}.' }
   }),
   passSize({
     slug: 'passport-photo-51x51mm', presetId: 'in-2x2', short: '51 × 51 mm',
@@ -546,7 +546,7 @@ const PASS_SIZES = [
       { q: 'What size is an Indian passport photo inside India?', a: 'Passport Seva in India asks for 4.5 × 3.5 cm. That is a separate choice under Document, and its own page.' },
       { q: 'Can I print it on A4?', a: 'Yes: choose “Single photo + A4 sheet” under Output. Print at 100%, not “fit to page”, so each photo keeps its 51 mm sides.' }
     ],
-    example: { text: 'Made from a 1200 × 1296 head-and-shoulders picture, the 51 × 51 mm photo came out at {dims}, a JPEG of {out}, with a 6 × 4 in sheet of {sheet}.' }
+    example: { text: 'Made from a 960 × 1280 head-and-shoulders picture, the 51 × 51 mm photo came out at {dims}, a JPEG of {out}, with a 6 × 4 in sheet of {sheet}.' }
   })
 ];
 
@@ -562,11 +562,11 @@ const PASS_SIZES = [
 const COUNTRIES = [
   { key: 'uk', label: 'UK passport photo', ids: ['uk-passport'], place: 'the UK',
     paras: ['HM Passport Office asks for a head of 29 to 34 mm from chin to crown, a little smaller than the 32 to 36 mm many other countries use, so a photo framed for a Schengen visa can come out too tight for a British passport.',
-      'The background must be plain cream or light grey. If the wall behind you is patterned, bright white or in shadow, let the tool replace it with a light grey.'],
-    tip: { q: 'Which download do I need for an online UK application?', a: 'The single photo, as a JPEG. Choose “Single photo only” under Output and leave the print sheets out.' } },
-  { key: 'india', label: 'Indian passport photo', ids: ['in-passport', 'in-2x2', 'in-pan'], place: 'India',
-    paras: ['India uses three different photo sizes, and they are easy to mix up. Passport Seva, for a passport applied for inside India, wants 4.5 × 3.5 cm; the e-visa, the OCI card and a passport applied for at a mission abroad want a 51 × 51 mm square; a PAN card wants 25 × 35 mm.',
-      'This page opens on the Passport Seva size. Switch Document to the square for OCI or a visa, or to PAN, and the frame and guide lines change with it.'],
+      'The background must be plain cream or light grey. If the wall behind you is patterned, bright white or in shadow, retake the photo somewhere better: HM Passport Office refuses photos altered by software.'],
+    tip: { q: 'Which download do I need for an online UK application?', a: 'None: upload the photo as you took it. HM Passport Office asks for at least 600 × 750 pixels, uncropped, and crops it for you. The 35 × 45 mm photo made here is for a paper application.' } },
+  { key: 'india', label: 'Indian passport photo', ids: ['in-passport', 'in-upload', 'in-2x2', 'in-pan'], place: 'India',
+    paras: ['India uses four different photo sizes, and they are easy to mix up. Passport Seva, for a passport applied for inside India, wants 4.5 × 3.5 cm; the e-visa, the OCI card and a passport applied for at a mission abroad want a 51 × 51 mm square; a PAN card wants 25 × 35 mm. The fourth is for uploading: an online passport application through an Indian mission asks for 630 × 810 pixels, with the head filling 80 to 85 per cent of the photo.',
+      'This page opens on the Passport Seva size. Switch Document to the square for OCI or a visa, to PAN, or to India passport online upload, and the frame and guide lines change with it.'],
     tip: { q: 'Which size for the OCI card?', a: 'The 51 × 51 mm square, which the tool lists as India visa / OCI / passport abroad. It has its own page too, Passport Photo 51 × 51 mm.' } },
   { key: 'schengen-visa', label: 'Schengen visa photo', ids: ['schengen'], place: 'the Schengen area',
     paras: ['Every Schengen state takes the same visa photo: 35 × 45 mm with the head 32 to 36 mm tall, as the European Commission’s visa page sets out. One photo serves an application to France, Germany, Italy, Spain or any other member.',
@@ -640,7 +640,7 @@ function country(c) {
       { q: 'Where do the ' + (visa ? 'visa' : c.place.replace(/^the /, '')) + ' figures on this page come from?', a: 'From ' + domain(p.source) + ', the issuer’s page linked in the table, as compiled for the tool on 6 October 2026. Rules change, so read that page before you apply for the ' + p.name + '.' },
       c.tip
     ],
-    example: { text: 'The 1200 × 1296 test photo, set to the ' + p.name + ', came out at {dims}, a JPEG of {out}, with a 6 × 4 in print sheet of {sheet} for the ' + p.name + '.' }
+    example: { text: 'The 960 × 1280 test photo, set to the ' + p.name + ', came out at {dims}, a JPEG of {out}, with a 6 × 4 in print sheet of {sheet} for the ' + p.name + '.' }
   }), { presetIsDefault: p.id === 'in-2x2' });
 }
 

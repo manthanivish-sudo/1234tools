@@ -88,9 +88,9 @@ window.IMAGE_TOOLS["passport-photo"] = {
 "multiple": false,
 "codecs": "wasm",
 "description": "Make passport, visa and ID photos for " + (P.length || 'over 40') + " documents, framed to each issuer’s head-size guide, with a KB limit and 6×4 in or A4 print sheets.",
-"keywords": ["passport photo maker","passport size photo","visa photo","id photo maker","passport photo online","35x45 photo","2x2 photo","passport photo a4 sheet"],
+"keywords": ["passport photo maker","passport size photo","visa photo","id photo maker","passport photo online","35x45 photo","2x2 photo","passport photo a4 sheet","630x810 photo"],
 "controls": [
-  {"key":"preset","label":"Document","type":"select","default":"in-2x2","options":P.map((p) => ({ value: p.id, label: `${p.name} — ${+p.w.toFixed(1)}×${+p.h.toFixed(1)} mm` }))},
+  {"key":"preset","label":"Document","type":"select","default":"in-2x2","options":P.map((p) => ({ value: p.id, label: `${p.name} — ${p.px ? `${p.px[0]}×${p.px[1]} px` : `${+p.w.toFixed(1)}×${+p.h.toFixed(1)} mm`}` }))},
   {"key":"bgmode","label":"Background","type":"select","default":"keep","options":[{"value":"keep","label":"Keep the photo’s background"},{"value":"replace","label":"Replace with the colour below (cut out on this device)"}]},
   {"key":"bg","label":"New background colour","type":"color","default":"#ffffff"},
   {"key":"sheet","label":"Output","type":"select","default":"both","options":[{"value":"both","label":"Single photo + 6×4 print sheet"},{"value":"single","label":"Single photo only"},{"value":"sheet","label":"6×4 print sheet only"},{"value":"a4","label":"Single photo + A4 sheet"},{"value":"all","label":"Single photo, 6×4 and A4 sheets"}]},
@@ -107,8 +107,9 @@ window.IMAGE_TOOLS["passport-photo"] = {
   const CORE = window.MVRImage;
   const src = api.sources[0];
   const p = byId(o.preset);
-  const W = mmToPx(p.w), H = mmToPx(p.h);
+  const [W, H] = p.px || [mmToPx(p.w), mmToPx(p.h)];
   const g = guideOf(p);
+  const headAsked = p.px ? `${p.headPct[0]}–${p.headPct[1]}% of the height` : `${+g.hmin.toFixed(1)}–${+g.hmax.toFixed(1)} mm`;
   if (!frames.has(src.url)) frames.set(src.url, { turn: 0, flip: false, zoom: 1, cx: src.img.naturalWidth / 2, cy: src.img.naturalHeight / 2, tilt: 0, head: null, auto: false, adj: noAdjust(), check: null });
   const F = frames.get(src.url);
 
@@ -262,7 +263,7 @@ window.IMAGE_TOOLS["passport-photo"] = {
     vctx.setLineDash([]); vctx.strokeStyle = 'rgba(247,201,72,.75)';
     vctx.beginPath(); vctx.ellipse(view.width / 2, mmY(g.chin - hm / 2), mmX(hm * 0.37), mmY(hm / 2), 0, 0, Math.PI * 2); vctx.stroke();
     vctx.restore();
-    legend.textContent = `Head (chin to crown) ${+g.hmin.toFixed(1)}–${+g.hmax.toFixed(1)} mm${p.head ? '' : ' (70–80% of the height, the ICAO figure; this issuer gives none)'}${p.eyes ? `; eyes ${p.eyes[0]}–${p.eyes[1]} mm above the bottom (blue band)` : ''}. Background: ${p.bg || 'plain and light'}.`;
+    legend.textContent = `Head (chin to crown) ${headAsked}${p.head ? '' : ' (70–80% of the height, the ICAO figure; this issuer gives none)'}${p.eyes ? `; eyes ${p.eyes[0]}–${p.eyes[1]} mm above the bottom (blue band)` : ''}. Background: ${p.bg || 'plain and light'}.`;
     if (p.note) note.textContent = p.note;
   }
   /* drag to pan, wheel or slider to zoom */
@@ -358,8 +359,8 @@ window.IMAGE_TOOLS["passport-photo"] = {
     const meta = oo.details === 'off' ? null : madeHere(oo.format || 'image/jpeg');
     const metaBytes = meta ? meta.exif.length + 40 : 0;       // counted inside a portal's KB limit
     const jobs = [];
-    const mode = oo.sheet || 'both';
-    if (mode !== 'sheet') jobs.push({ name: `${p.w}x${p.h}mm`, label: p.name, canvas: single, target: api.targetOf(oo) });
+    const mode = p.px ? 'single' : oo.sheet || 'both';      // an upload has no print sheet
+    if (mode !== 'sheet') jobs.push({ name: p.px ? `${W}x${H}px` : `${p.w}x${p.h}mm`, label: p.name, canvas: single, target: api.targetOf(oo) });
     const sheet = (Wmm, Hmm, label, suffix, margin) => {
       const SW = mmToPx(Wmm), SH = mmToPx(Hmm);
       const gap = Math.round(DPI * 0.04);
@@ -414,7 +415,7 @@ window.IMAGE_TOOLS["passport-photo"] = {
     if (F.auto && F.head) {
       const headMm = pxToMm((F.head.chin - F.head.crown) * zoomPx);
       const ok = headMm >= g.hmin - 0.5 && headMm <= g.hmax + 0.5;
-      hints.push(`Head height about ${headMm.toFixed(1)} mm, estimated from the face the detector found; ${p.name} asks for ${+g.hmin.toFixed(1)}–${+g.hmax.toFixed(1)} mm${ok ? '.' : ' — adjust the zoom.'}`);
+      hints.push(`Head height about ${p.px ? Math.round(headMm / p.h * 100) + '% of the photo' : headMm.toFixed(1) + ' mm'}, estimated from the face the detector found; ${p.name} asks for ${headAsked}${ok ? '.' : ' — adjust the zoom.'}`);
     }
     /* the background: the top corners of the photo, where the head is not */
     const x = single.getContext('2d', { willReadFrequently: true });
@@ -430,13 +431,13 @@ window.IMAGE_TOOLS["passport-photo"] = {
     if (sd > 18) hints.push(`The background is uneven (its brightness varies by ${sd.toFixed(0)} levels at the top corners). ${p.name} asks for ${p.bg || 'a plain background'}; ${p.noEdit ? 'retake it in front of a plain wall' : '“Replace with the colour below” cuts the person out'}.`);
     else if (mean < 150) hints.push(`The background is dark (brightness ${mean.toFixed(0)} of 255 at the top corners). ${p.name} asks for ${p.bg || 'a light, plain background'}.`);
     api.renderStats([
-      ['Print size', `${W}×${H} px at ${DPI} DPI = ${pxToMm(W).toFixed(2)} × ${pxToMm(H).toFixed(2)} mm`],
-      ['Rounding', `${p.w}×${p.h} mm is ${(p.w / 25.4 * DPI).toFixed(2)} × ${(p.h / 25.4 * DPI).toFixed(2)} px; pixels are whole, so each side is rounded to the nearest one`],
+      ...(p.px ? [['Upload size', `${W}×${H} px`]] : [['Print size', `${W}×${H} px at ${DPI} DPI = ${pxToMm(W).toFixed(2)} × ${pxToMm(H).toFixed(2)} mm`],
+      ['Rounding', `${p.w}×${p.h} mm is ${(p.w / 25.4 * DPI).toFixed(2)} × ${(p.h / 25.4 * DPI).toFixed(2)} px; pixels are whole, so each side is rounded to the nearest one`]]),
       ['Resolution in the file', `${DPI} DPI`],
       ['Background', o.bgmode === 'replace' ? 'replaced with ' + String(o.bg || '#ffffff').toUpperCase() + ' — cut out on this device' : 'as photographed'],
       ['Light and colour', adjusted(F.adj) ? 'changed with the sliders' : 'as photographed'],
       ['File details', meta ? 'Generated on 1234Tools.com, MVR IT Services Ltd (MANTHANI)' : 'left empty'],
-      ['Head height asked for', `${+g.hmin.toFixed(1)}–${+g.hmax.toFixed(1)} mm` + (p.head ? '' : ' (ICAO 70–80%)')],
+      ['Head height asked for', headAsked + (p.head ? '' : ' (ICAO 70–80%)')],
       ['Files produced', String(outs.length)],
       ...(singleInfo && singleInfo.quality !== undefined && api.targetOf(oo) ? [['Single photo', `quality ${singleInfo.quality}${singleInfo.missed ? ', still over the limit' : ''}`]] : []),
       ['Source of these sizes', p.source ? p.source.replace(/^https?:\/\//, '') : 'see the page']

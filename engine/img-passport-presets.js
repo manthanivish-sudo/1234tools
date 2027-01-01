@@ -6,6 +6,9 @@
  * page uses ICAO 9303's 70–80% of the height, and says so), eyes ([min, max]
  * mm from the bottom edge, only where published), bg (the background the
  * issuer asks for) and source (the issuer's own page the figures come from).
+ * px ([width, height]) marks a photo that is only ever uploaded: its size is
+ * in pixels, w and h are that size at 300 DPI, and headPct is the head in per
+ * cent of the height, as the issuer puts it.
  * noEdit marks an issuer whose published rules refuse photos altered by
  * software (read 1 January 2027: gov.uk digital photo rules; travel.state.gov
  * passport photos; the Indian missions' ICAO photo guidelines), and note is
@@ -19,6 +22,7 @@ window.MVRPassportPresets = [
   /* India */
   { id: 'in-2x2', name: 'India visa / OCI / passport abroad (2×2 in)', w: 51, h: 51, head: [25.4, 34.9], eyes: null, bg: 'plain white or off-white', noEdit: true, source: 'https://indianvisaonline.gov.in/evisa/images/Photo_Spec_FINAL.pdf' },
   { id: 'in-passport', name: 'India passport (Passport Seva, 4.5×3.5 cm)', w: 35, h: 45, head: null, eyes: null, bg: 'plain white', noEdit: true, source: 'https://www.passportindia.gov.in/AppOnlineProject/pdf/ApplicantInstructionsBooklet.pdf' },
+  { id: 'in-upload', name: 'India passport online upload', w: 53.34, h: 68.58, px: [630, 810], head: [54.9, 58.2], headPct: [80, 85], eyes: null, bg: 'plain white', noEdit: true, note: 'This one is for uploading with an online passport application, not for printing, so no print sheet is made. India asks for the photo to be taken from about 1.5 metres away. If the form gives a size limit, choose it under “Single photo under”.', source: 'https://eoiyerevan.gov.in/pdf/Guidelines%20for%20ICAO%20Compliant%20Photographs%20for%20Passport%20Applications.pdf' /* read 1 January 2027; the High Commission in Gaborone publishes the same text */ },
   { id: 'in-pan', name: 'India PAN card', w: 25, h: 35, head: null, eyes: null, bg: 'plain white', source: 'https://www.protean-tinpan.com/services/pan/pan-index.html' },
   /* United States */
   { id: 'us-passport', name: 'US passport', w: 50.8, h: 50.8, head: [25.4, 34.9], eyes: [28.6, 34.9], bg: 'plain white or off-white', noEdit: true, source: 'https://travel.state.gov/content/travel/en/passports/how-apply/photos.html' },

@@ -260,7 +260,7 @@ module.exports = {
     promise: 'Pick the document. Get the right size on a 6×4 or A4 sheet.',
     steps: ['Drop in a front-facing photo', 'Pick the document, then check and frame it', 'Print the sheet'],
     proof: ['Free', 'Nothing uploaded', 'No watermark'],
-    example: { kind: 'image', sample: 'passport', options: { preset: 'uk-passport', sheet: 'both' }, press: '.pp-auto' },
+    example: { kind: 'image', sample: 'passport', options: { preset: 'uk-passport', sheet: 'both' }, press: '.pp-auto', sideways: true, show: 'sheet' },
     howTo: 'How to make passport photos at home',
     cta: 'Make passport photos'
   },

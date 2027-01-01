@@ -34,6 +34,7 @@
  *                                       own generators, runs the tool, renders before/after
  *   image      sample portrait|passport|product|street|landscape|pet|food|document|group, options?, press?
  *                                       (press: a selector clicked once the photo is in; waits for a new result)
+ *                                       (sideways: true starts from the photo on its side; show: 'sheet' keeps the print sheet)
  *   video      sample speech            Auto Captions on a clip with real speech
  *   schematic  input, output, sampleIn?, sampleOut?   nothing is run
  *
@@ -213,14 +214,16 @@ function pageHook() {
       return [...(root || document).querySelectorAll('.stat-grid .stat-row')].map((r) => [P.text(r.querySelector('.stat-key')), P.text(r.querySelector('.stat-val'))]).filter((r) => r[0] || r[1]);
     },
     /* A photo, scaled to fit max px, as a JPEG. */
-    async scaleJpeg(b64, max, q) {
+    async scaleJpeg(b64, max, q, turned) {
       const bmp = await createImageBitmap(new Blob([fromB64(b64)], { type: 'image/jpeg' }));
       let w = bmp.width, h = bmp.height;
       if (Math.max(w, h) > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+      const c = document.createElement('canvas'); c.width = turned ? h : w; c.height = turned ? w : h;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+      if (turned) { x.translate(h, 0); x.rotate(Math.PI / 2); }      // lying on its side, as phones often save a photo
+      x.drawImage(bmp, 0, 0, w, h);
       const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q || 0.9));
-      return { b64: await toB64(blob), w, h };
+      return { b64: await toB64(blob), w: c.width, h: c.height };
     },
     /* Any image blob URL re-encoded as PNG (for WebP or GIF results). */
     async toPng(u) {
@@ -799,11 +802,11 @@ const AI = {
 /* The subject of each sample photo, by layer name, for tools that cut one out. */
 const KEEP = { portrait: '^People$', passport: '^People$', group: '^People$', pet: '^(Animals?|Dogs?)$' };
 
-async function makeBefore(c, sample, max) {
+async function makeBefore(c, sample, max, turned) {
   const file = path.join(SAMPLES, sample + '.jpg');
   if (!fs.existsSync(file)) throw new Error('no sample photo ' + file);
   const b64 = fs.readFileSync(file).toString('base64');
-  const s = await c.page.evaluate((b, m) => window.__promo.scaleJpeg(b, m, 0.9), b64, max);
+  const s = await c.page.evaluate((b, m, t) => window.__promo.scaleJpeg(b, m, 0.9, t), b64, max, !!turned);
   return saveB64(c.dir, 'before.jpg', s.b64);
 }
 
@@ -953,7 +956,7 @@ async function driveImage(c) {
   const { page, spec, dir } = c;
   await goto(page, c.url);
   await page.waitForSelector('.tool-io .dropzone input[type=file]', { timeout: 30000 });
-  const before = await makeBefore(c, spec.sample, 1200);
+  const before = await makeBefore(c, spec.sample, 1200, spec.sideways);
   const opts = spec.options || {};
   if (Object.keys(opts).length) {
     const miss = await page.evaluate((o) => Object.keys(o).filter((k) => !window.__promo.setField(document.getElementById('ic-' + k) || document.querySelector(k), o[k])), opts);
@@ -1011,9 +1014,10 @@ async function driveImage(c) {
     after = saveB64(dir, 'after.png', img.b64);
     how = 'page 1 of the PDF';
   } else if (got.imgs.length === 1 || got.imgs.length === 2) {
-    /* one result, or a result and its print sheet (passport photo): the first is the picture */
-    after = await saveImageUrl(page, dir, 'after', got.imgs[0]);
-    how = got.imgs.length === 2 ? 'the first of 2 results' : '';
+    /* one result, or a result and its print sheet (passport photo): the first is the picture, unless the story asks for the sheet */
+    const sheet = spec.show === 'sheet' && got.imgs.length === 2;
+    after = await saveImageUrl(page, dir, 'after', got.imgs[sheet ? 1 : 0]);
+    how = sheet ? 'the print sheet it made' : got.imgs.length === 2 ? 'the first of 2 results' : '';
   } else {
     await page.setViewport({ width: 1000, height: 1000, deviceScaleFactor: 1 });
     await wait(400);
@@ -1029,7 +1033,7 @@ async function driveImage(c) {
   const sizes = sizeTool && stat('Original total') && stat('Result total') ?stat('Original total') + ' → ' + stat('Result total') + (pct ? ' (' + pct + ')' : '') : '';
   return {
     ok: true, kind: 'beforeAfter', before: 'before.jpg', after: after.file, beforeSize: before.size, afterSize: after.size,
-    caption: titleOf(c.tool) + ' on ' + SAMPLE_WORDS[spec.sample] + (sizes ? ': ' + sizes : '') + (how ? ' (' + how + ')' : ''),
+    caption: titleOf(c.tool) + ' on ' + SAMPLE_WORDS[spec.sample] + (spec.sideways ? ' and saved sideways' : '') + (sizes ? ': ' + sizes : '') + (how ? ' (' + how + ')' : ''),
     output: after.output || undefined, exportedAs: after.convertedFrom || undefined,
     stats: got.stats, message: got.note || undefined
   };
