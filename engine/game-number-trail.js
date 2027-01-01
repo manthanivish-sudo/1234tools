@@ -25,7 +25,7 @@
     short: 'Number Trail',
     pageTitle: 'Number Trail: Daily Number Path Puzzle — Free | 1234Tools',
     description: 'A number path puzzle: draw one line through every square, in number order. Three new trails a day, 150 levels, free play up to 10×10, badges and streaks. Free, no sign-up.',
-    keywords: ['number path puzzle', 'number trail', 'daily number puzzle', 'connect the numbers in order', 'one line puzzle', 'fill every square puzzle', 'path puzzle game', 'brain game', 'daily brain teaser', 'logic puzzle online', 'unlimited path puzzles'],
+    keywords: ['number path puzzle', 'number trail', 'daily number puzzle', 'connect the numbers in order', 'one line puzzle', 'fill every square puzzle', 'path puzzle game', 'brain game', 'daily brain teaser', 'logic puzzle online', 'path puzzles to print'],
     glyph: 'i-number-trail',
     glyphSvg: '<symbol id="i-number-trail" viewBox="0 0 24 24">\n  <path d="M3.5 3.5h17v17h-17z"/>\n  <path d="M7 7h5v5H7v5h10V7"/>\n  <circle cx="7" cy="7" r="1.5" class="fill"/>\n  <circle cx="17" cy="7" r="1.5" class="fill"/>\n</symbol>',
     scripts: ['/engine/game-kit.js', '/engine/game-number-trail-core.js', '/engine/game-number-trail.js'],

@@ -198,7 +198,20 @@ const FIXED = [
   { date: '2027-08-15', name: 'Independence Day (India)', region: 'india', kind: 'festival', sections: ['design', 'india', 'live'], lead: 5, shop: true },
   { date: '2027-08-17', name: 'Raksha Bandhan', region: 'india', kind: 'festival', sections: ['design', 'games'], lead: 7, check: true, shop: true },
   { date: '2027-09-01', name: 'Back to school (UK)', region: 'uk', kind: 'education', sections: ['education', 'mathematics', 'time', 'pdf', 'games', 'live'], lead: 14 },
-  { date: '2027-09-05', name: "Teachers' Day (India)", region: 'india', kind: 'education', sections: ['education', 'live'], lead: 7 }
+  { date: '2027-09-05', name: "Teachers' Day (India)", region: 'india', kind: 'education', sections: ['education', 'live'], lead: 7 },
+  /* the 2027 season (Diwali and Dev Uthani Ekadashi checked on 1 January 2027; some regions keep Diwali on 28 October) */
+  { date: '2027-10-29', name: 'Diwali', region: 'india', kind: 'festival', sections: ['qr', 'design', 'image', 'business', 'india', 'games', 'live'], lead: 10, check: true, shop: true },
+  { date: '2027-10-31', name: 'Halloween', region: 'global', kind: 'festival', sections: ['design', 'image', 'ai-image', 'games', 'live'], lead: 5 },
+  { date: '2027-11-05', name: 'Bonfire Night (UK): a family evening in', region: 'uk', kind: 'festival', sections: ['games'], lead: 5 },
+  { date: '2027-11-10', name: 'Wedding season opens (India), after Dev Uthani Ekadashi', region: 'india', kind: 'festival', sections: ['live'], lead: 10, check: true },
+  { date: '2027-11-14', name: 'Children\'s Day (India)', region: 'india', kind: 'education', sections: ['education', 'mathematics', 'games', 'live'], lead: 4 },
+  { date: '2027-11-26', name: 'Black Friday', region: 'global', kind: 'shopping', sections: ['qr', 'image', 'business', 'design'], lead: 10, shop: true },
+  { date: '2027-11-29', name: 'Cyber Monday', region: 'global', kind: 'shopping', sections: ['qr', 'image', 'business'], lead: 5, shop: true },
+  { date: '2027-12-10', name: 'Year-end team meetings and all-hands', region: 'global', kind: 'season', sections: ['live'], lead: 7, check: true },
+  { date: '2027-12-15', name: 'Advance tax, third instalment (India)', region: 'india', kind: 'tax', sections: ['india', 'finance'], lead: 7 },
+  { date: '2027-12-25', name: 'Christmas', region: 'global', kind: 'festival', sections: ['design', 'image', 'qr', 'time', 'games', 'live'], lead: 14, shop: true },
+  { date: '2027-12-31', name: "New Year's Eve: a night in with the family", region: 'global', kind: 'festival', sections: ['games', 'live'], lead: 10 },
+  { date: '2028-01-01', name: 'New Year: new-system resolutions', region: 'global', kind: 'season', sections: ['business', 'utilities', 'time', 'finance'], lead: 5 }
 ];
 /* Monthly filing days: GSTR-1 (11th) and GSTR-3B (20th) for monthly GST filers; PAYE paid electronically by the 22nd (UK). */
 const MONTHLY = [
@@ -431,7 +444,9 @@ function angles(itemPath) {
   const series = ga ? ga.series.concat(['"' + (rec.sectionName || (rec.section === 'live' ? 'Live tools' : 'Games')) + '": ' + name + ' is one.']) : own
     ? ['"' + (rec.sectionName || 'Tools') + ' in 10 seconds", episode by episode: ' + name + ' is one.', '"The job I stopped doing by hand": one tool a week, the same opening line.', '"You asked, I answered": each episode answers one real question about ' + lc(rec.sectionName || 'the tools') + '.']
     : ['"How ' + SITE.current().name + ' works", one feature per episode: ' + name + ' is one.', '"A day at the shop": the real work, with ' + lc(name) + ' in it.', '"You asked": answer one customer question a week on camera.'];
-  const ms = moments({ days: 180 }).filter((m) => !m.monthly && (!own || !m.sections || !m.sections.length || m.sections.includes(rec.section)));
+  /* a game's own festival (Diwali for Tambola) is looked for over a whole year, any other moment over the next 180 days */
+  const year = moments({ days: 366 }).filter((m) => !m.monthly && (!own || !m.sections || !m.sections.length || m.sections.includes(rec.section)));
+  const ms = year.filter((m) => m.inDays <= 180);
   return {
     tool: { path: rec.path, title: name, section: rec.section, sectionName: rec.sectionName },
     hooks,
@@ -440,7 +455,7 @@ function angles(itemPath) {
     collab: 'Send the kit and the reel to a creator whose followers ' + (own ? 'need to ' + task : 'are ' + (persona ? lc(persona) : 'your customers')) + ': they post it their way, as a Collab, and disclose the partnership.',
     reply: 'Find a comment or a question that asks how to ' + (own ? task : 'do this') + ', and answer it with a video reply in the ' + (STYLES[1].label) + ' style.',
     proof: proof.slice(0, 3),
-    moment: (ga && ga.moment && ms.find((m) => ga.moment.test(m.name))) || ms[0] || null,
+    moment: (ga && ga.moment && year.find((m) => ga.moment.test(m.name))) || ms[0] || null,
     styles: STYLES.map((s) => Object.assign({}, s, { reel: own ? styleUrl(rec.path, s.id) : '' }))
   };
 }

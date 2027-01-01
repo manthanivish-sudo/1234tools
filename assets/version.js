@@ -15,7 +15,7 @@
  */
 (function () {
   'use strict';
-  var REC = {"v":222,"date":"2027-01-01","built_on":"ea76e9ede"};
+  var REC = {"v":223,"date":"2027-01-01","built_on":"1f71014f3"};
   window.MVR_VERSION = REC;
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
