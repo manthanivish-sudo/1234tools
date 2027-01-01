@@ -2129,4 +2129,10 @@
   <path d="M16.5 12l2 2.3 2-2.3"/>
   <rect x="13" y="16" width="8" height="5" rx="1.5"/>
 </symbol>
+<symbol id="i-number-trail" viewBox="0 0 24 24">
+  <path d="M3.5 3.5h17v17h-17z"/>
+  <path d="M7 7h5v5H7v5h10V7"/>
+  <circle cx="7" cy="7" r="1.5" class="fill"/>
+  <circle cx="17" cy="7" r="1.5" class="fill"/>
+</symbol>
 </svg>

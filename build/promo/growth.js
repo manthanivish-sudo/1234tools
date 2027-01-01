@@ -324,7 +324,16 @@ const GAME_ANGLES = [
     thisorthat: 'Another evening of phones, or one good game on the TV?' },
     series: ['"Game night in a minute": one family game set up per episode.', '"Pass the phone": the charades turn, filmed from the actor side.'],
     moment: /Diwali|Christmas/,
-    challenge: 'GameNightChallenge: play one game with the family with phones in a basket.' }
+    challenge: 'GameNightChallenge: play one game with the family with phones in a basket.' },
+  { re: /number|puzzle/, hooks: {
+    pov: 'POV: the kettle is on and today’s trail is a 5×5.',
+    speedrun: 'One line, every square, in number order. Watch the last one click into place.',
+    quiz: 'Can you see the first wrong turn before the trail does?',
+    stop: 'Stop losing your streak to one busy day. Rest days are built in.',
+    thisorthat: 'Start from the 1, or work back from the last number?' },
+    series: ['"Today’s Climb": the daily 8×8 solved in one take.', '"Spot the forced move": one corner explained per episode.'],
+    moment: /New Year|Back to school/,
+    challenge: 'NumberTrailChallenge: post your time on today’s trail and tag the friend who has to beat it.' }
 ];
 function gameAngles(rec) {
   if (rec.section !== 'games') return null;

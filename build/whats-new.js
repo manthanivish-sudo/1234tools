@@ -20,10 +20,11 @@
 const MAX = 8;
 
 /* One sentence under the heading: what the newest batch is for. */
-const LEDE = 'Diagrams that move: draw or type an architecture, flow or sequence diagram and export it as a GIF, a video or a PowerPoint file.';
+const LEDE = 'A puzzle for every day: Number Trail has three new path puzzles each morning, 150 levels, and progress you can save to a file.';
 
 /* Newest first. Same-day tools keep this order on the page. */
 const NEW = [
+  ['/games/number-trail/', '2027-01-01'],
   ['/architecture/diagram-studio/', '2026-12-25'],
   ['/architecture/sequence-diagram/', '2026-12-25'],
   ['/architecture/text-to-diagram/', '2026-12-25'],

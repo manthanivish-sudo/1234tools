@@ -72,6 +72,24 @@ module.exports = function ({ claim, kit: K }) {
   privacy('top-answers', 'faq', 'Nothing is uploaded.');
   privacy('charades-generator', 'ui', 'nothing is uploaded');
   privacy('icebreaker-cards', 'ui', 'nothing is uploaded');
+  privacy('number-trail', 'ui', 'nothing is uploaded');
+
+  /* ---- Number Trail: the numbers its page states, from the engine itself ---- */
+  const trail = (where, quote, what, fn) => claim(G + 'number-trail/', where, quote, what, B, withPage('number-trail', (p) => p.evaluate(fn)));
+  trail('faq', 'Three new ones every day, 150 journey levels, and as many as you like in Free play, in seven sizes from 4×4 to 10×10 and four difficulties.', 'the engine has 3 dailies, 150 levels, 7 sizes 4-10 and 4 difficulties', () => {
+    const C = window.TrailCore;
+    return [C.DAILY.length === 3 && C.LEVELS === 150 && C.SIZES.join() === '4,5,6,7,8,9,10' && Object.keys(C.DIFFS).length === 4, C.DAILY.length + ' daily, ' + C.LEVELS + ' levels, sizes ' + C.SIZES.join() + ', ' + Object.keys(C.DIFFS).length + ' difficulties'];
+  });
+  trail('faq', 'When a trail is made, a solver searches for a second answer and walls or numbers are added until there is none.', 'a fresh search of 28 trails (each size and difficulty) finds exactly one answer', () => {
+    const C = window.TrailCore; let one = 0, all = 0;
+    C.SIZES.forEach((n) => Object.keys(C.DIFFS).forEach((d) => { const p = C.make(n, d, 'CLAIM'), r = C.solve(p, 2, 1e6); all++; if (!r.gaveUp && r.found.length === 1 && r.found[0].join() === p.answer.join()) one++; }));
+    return [one === all && all === 28, one + ' of ' + all + ' have one answer'];
+  });
+  trail('faq', 'You earn one for every five days in a row and can hold two.', 'rest days after 4, 5, 10 and 15 days in a row: 0, 1, 2, 2', () => {
+    const C = window.TrailCore, at = (k) => { const p = C.blank(); for (let i = 0; i < k; i++) p.d[C.dayFrom(C.dayNo('2027-01-01') + i)] = { s: [1, 0, 0], t: [9, 0, 0], p: [1, 0, 0], on: 1 }; return C.streak(p, C.dayFrom(C.dayNo('2027-01-01') + k - 1)).rest; };
+    const r = [4, 5, 10, 15].map(at);
+    return [r.join() === '0,1,2,2', r.join()];
+  });
 
   /* ---- fairness ---- */
   const fair = (slug, quote) => claim(G + slug + '/', 'faq', quote, 'the kit draws with crypto.getRandomValues and rejection sampling; build/tests/games.js tests it', N, async () => {

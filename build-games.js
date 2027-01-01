@@ -22,6 +22,9 @@
  * are pages to be found, not tools: they go in the sitemap, not the search
  * index (build-site.js keeps every indexable page in the sitemap).
  *
+ * `wide: true` in a spec gives the game the page's whole width: the category
+ * panel becomes a drawer behind its button (app.css, .game-wide).
+ *
  * A copy of build-social.js with the section, the glyph, the hub copy, the
  * homepage placement and the landing pages changed; the two should keep
  * moving together. Requiring this file does nothing.
@@ -168,7 +171,7 @@ function toolPage(t, parts, all) {
   const ready = (s.landings || []).map((L) => '<li><a href="/' + SECTION + '/' + L.slug + '/">' + esc(L.title) + '</a></li>');
   const body =
     crumbs.render(trail, s.title) + '\n' +
-    '<article class="tool game-tool" data-tool="' + t.slug + '"' + (s.phones ? ' data-phones="1"' : '') + '>\n' +
+    '<article class="tool game-tool' + (s.wide ? ' game-wide' : '') + '" data-tool="' + t.slug + '"' + (s.phones ? ' data-phones="1"' : '') + '>\n' +
     '  <p class="eyebrow">' + esc(sec.name) + '</p>\n' +
     '  <h1>' + icon(s.glyph, 'ico ico-title') + esc(s.title) + '</h1>\n' +
     '  <p class="lede">' + esc(s.description) + '</p>\n' +
@@ -202,7 +205,7 @@ function landingPage(x, parts, all) {
     .map((y) => '<li><a href="/' + SECTION + '/' + y.L.slug + '/">' + esc(y.L.title) + '</a></li>');
   const body =
     crumbs.render(trail, L.title) + '\n' +
-    '<article class="tool game-tool game-landing" data-tool="' + t.slug + '" data-preset="' + esc(JSON.stringify(L.preset || {})) + '"' + (s.phones ? ' data-phones="1"' : '') + '>\n' +
+    '<article class="tool game-tool' + (s.wide ? ' game-wide' : '') + ' game-landing" data-tool="' + t.slug + '" data-preset="' + esc(JSON.stringify(L.preset || {})) + '"' + (s.phones ? ' data-phones="1"' : '') + '>\n' +
     '  <p class="eyebrow">' + esc(sec.name) + '</p>\n' +
     '  <h1>' + icon(s.glyph, 'ico ico-title') + esc(L.title) + '</h1>\n' +
     '  <p class="lede">' + esc(L.lede || L.description) + '</p>\n' +
@@ -238,7 +241,7 @@ function hubPage(parts, all) {
     crumbs.render([], sec.hub || sec.name) + '\n' +
     '<p class="eyebrow">' + esc(sec.name) + '</p>\n' +
     '<h1>' + icon('i-games', 'ico ico-title') + esc(sec.name) + '</h1>\n' +
-    '<p class="lede">Everything a quiz night or a party needs, run from one laptop or phone with the TV as the big screen: write and host a quiz, pick names, make teams, keep score, find who buzzed first, act out charades, call Tambola and print the tickets. No sign-up, no adverts in the game, and nothing anyone types leaves the device, unless you choose to let players answer or buzz on their own phones. ' + n + ' game' + (n === 1 ? '' : 's') + ' so far.</p>\n' +
+    '<p class="lede">Everything a quiz night or a party needs, run from one laptop or phone with the TV as the big screen: write and host a quiz, pick names, make teams, keep score, find who buzzed first, act out charades, call Tambola and print the tickets. On your own? Number Trail has three new path puzzles every day. No sign-up, no adverts in the game, and nothing anyone types leaves the device, unless you choose to let players answer or buzz on their own phones. ' + n + ' game' + (n === 1 ? '' : 's') + ' so far.</p>\n' +
     '<div class="grid">' + cards + '</div>\n' +
     (ready ? '<section class="panel"><h2>Ready-made for</h2><ul class="related">' + ready + '</ul></section>\n' : '') +
     (guides ? '<section class="panel"><h2>Step-by-step guides</h2><ul class="related">' + guides + '</ul></section>\n' : '') +

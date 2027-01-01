@@ -2,7 +2,7 @@
  * The reading part of the Quiz & Party Games (/games/), rendered by
  * build-depth.js in its file-and-text shape (howItWorks in place of
  * formula). Shape and rules: build-depth.js and build/content/_check.js.
- * One entry for each of the 13 game pages; the landing pages (class
+ * One entry for each of the 14 game pages; the landing pages (class
  * game-landing) are the same game with a preset and carry no block of their own.
  *
  * Every figure comes from a run on 27 October 2026 in headless Chrome
@@ -16,10 +16,49 @@
  * from run to run; every other figure is the same each time. Deck sizes are
  * counted from the decks that ship with the page, so they change when a deck
  * is edited; the page FAQs say "more than 80" or "more than 150" on purpose.
+ * Number Trail's figures are from 1 January 2027: TrailCore.build and
+ * TrailCore.score called in Node and in Chrome.
  */
 'use strict';
 
 module.exports = {
+  '/games/number-trail/': {
+    term: 'a number path puzzle',
+    whatIs: [
+      'A number path puzzle is a grid with a few numbered squares and some walls. You draw a single line from the 1 to the last number, passing through each square once and meeting the numbers in turn.',
+      'It is a cousin of the mazes and dot-to-dots many of us did as children, with one difference: nothing may be left empty. That turns a wander into a plan.'
+    ],
+    howItWorks: {
+      text: 'Your browser makes each trail from a short code. It draws a random path through the whole grid, places numbers along it, then tries to solve the puzzle another way. Every rival answer is closed off with a wall or a number, until only the first path remains.',
+      points: [
+        'The daily trails use the date as their code, which is why a friend sees the same three.',
+        'Stars reward finishing, going without hints and a tidy line. Time adds a few points and nothing else.',
+        'A badge, stamp or level once earned is never taken away.',
+        'The save file is plain text. Loading one checks every field and can merge two devices.'
+      ]
+    },
+    worked: {
+      text: 'The code 7M-K7MPQ2 makes a 7×7 Medium trail with 10 numbers and 6 walls. Finished in 60 seconds with no hints and nothing taken back, it pays 74 points for the trail, 15 for no hints, 15 for a clean line and 3 for speed: 107 points and three stars. The same solve with one hint pays 92 and two stars.'
+    },
+    uses: [
+      ['A quiet five minutes', 'Turn on calm mode and the clock goes away.'],
+      ['Early finishers', 'Print four to a page and keep the answer sheet at your desk.'],
+      ['Grandparents and grandchildren', 'Send the same Stroll to both and compare over the phone.']
+    ],
+    mistakes: [
+      'Racing straight to the next number. The short way usually strands a square behind you.',
+      'Ignoring corners until the end. Settle them early, because their route is forced.',
+      'Clearing browsing data without a save file. That wipes the progress too.'
+    ],
+    faq: [
+      { q: 'Can two people share one device?', a: 'They would share one record. Use separate browser profiles, or save and load a file each.' },
+      { q: 'Does merging count my points twice?', a: 'No. Each level and each day keeps its better result, so loading the same file again changes nothing.' },
+      { q: 'Which size suits a beginner?', a: 'Start with the Journey. It opens on 4×4 and reaches 6×6 in the third chapter.' }
+    ],
+    runs: [
+      { browser: { page: '/games/number-trail/', trail: 'TrailCore.build(TrailCore.parse("f:7m:K7MPQ2")); TrailCore.score({ n: 7, d: "m", hints: 0 then 1, back: 0, secs: 60 })' }, shown: ['10 numbers', '6 walls', '60 seconds', '74 points', '15 for no hints', '15 for a clean line', '3 for speed', '107 points', '92 and two stars'] }
+    ]
+  },
   '/games/team-generator/': {
     term: 'a fair random team',
     whatIs: [

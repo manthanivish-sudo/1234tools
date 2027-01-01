@@ -1,7 +1,7 @@
 'use strict';
 /* Kit v2 story data: Quiz & Party Games (/games/). Contract: stories/index.js (fields and limits as the
    other shards: hook <= 64, pain <= 120, promise <= 70, howTo <= 60, usual 3 x <= 46, steps 3 x <= 32).
-   One story for each of the 13 game pages and each of their 26 landing pages. Every line is a claim the
+   One story for each of the 14 game pages and each of their 30 landing pages. Every line is a claim the
    game pages make and engine/game-*.js backs (build/tests/claims/games.js checks them): nothing is
    uploaded, the draw uses the browser's cryptographic random generator, the word or question is kept off
    the TV where it should be, the games hold no songs, lyrics or song titles. The examples are schematic
@@ -15,6 +15,18 @@ const PHONES = ['Free', 'Shows on the TV', 'Phones optional'];
 
 module.exports = {
   /* ------------------------------------------------------------ the 13 games */
+  '/games/number-trail/': {
+    persona: 'Anyone who likes a short daily puzzle, and families who compare times',
+    hook: 'One line. Every square. In number order.',
+    pain: 'One puzzle a day is over in two minutes, and a missed day wipes out the streak you built.',
+    usual: ['One puzzle, then wait for tomorrow', 'A streak lost to one busy day', 'Progress stuck on an old phone'],
+    promise: 'Three new trails a day, 150 levels and rest days for streaks.',
+    steps: ['Start on the 1', 'Draw through every square', 'Finish on the last number'],
+    proof: FREE,
+    example: { kind: 'schematic', input: 'A grid with numbers and walls', output: 'One unbroken line through every square', sampleIn: 'Today’s 5×5 Stroll', sampleOut: 'Three stars and a link for a friend' },
+    howTo: 'How to solve a number path puzzle',
+    cta: 'Play today’s trail'
+  },
   '/games/team-generator/': {
     persona: 'Families, teachers and quiz-night hosts who must make fair teams',
     hook: 'Fifteen cousins. Four fair teams. One click.',
@@ -500,5 +512,55 @@ module.exports = {
     example: { kind: 'schematic', input: 'The conversation-starters deck, a 60-second timer', output: 'One question on the screen to share', sampleIn: 'Draw a card as people join', sampleOut: 'A question on screen; the timer rings but never moves on' },
     howTo: 'How to start a meeting with an icebreaker question',
     cta: 'Draw an icebreaker'
+  },
+
+  /* ------------------------------------------------- landing pages: Number Trail */
+  '/games/daily-number-puzzle/': {
+    persona: 'People who start the day with a puzzle',
+    hook: 'Three new puzzles every morning.',
+    pain: 'You finish the daily puzzle with your first sip of tea, and then there is nothing until tomorrow.',
+    usual: ['One puzzle a day', 'An app that wants an account', 'Notifications you never asked for'],
+    promise: 'A Stroll, a Walk and a Climb, the same for everyone.',
+    steps: ['Open today’s three', 'Finish any one for the streak', 'Send a friend your time'],
+    proof: FREE,
+    example: { kind: 'schematic', input: 'Today’s date', output: 'Three trails, easy to hard', sampleIn: '5×5, 6×6 and 8×8', sampleOut: 'A streak, with rest days for busy ones' },
+    howTo: 'How to keep a daily puzzle habit',
+    cta: 'Play today’s three'
+  },
+  '/games/number-path-puzzles-for-kids/': {
+    persona: 'Parents and teachers of young children',
+    hook: 'A first logic puzzle, with no clock.',
+    pain: 'Many puzzle games for children come with a timer, adverts or a shop.',
+    usual: ['A countdown that causes tears', 'Adverts between levels', 'Another account to make'],
+    promise: 'Small 4×4 trails in calm mode, with hints always there.',
+    steps: ['Start on the 1', 'Visit every square', 'Finish on the last number'],
+    proof: FREE,
+    example: { kind: 'schematic', input: 'A 4×4 grid in calm mode', output: 'One line through 16 squares', sampleIn: 'Numbers in order, a wall or two', sampleOut: 'A star for finishing, no timer' },
+    howTo: 'How to teach a child path puzzles',
+    cta: 'Try a 4×4 trail'
+  },
+  '/games/printable-number-path-puzzles/': {
+    persona: 'Teachers, carers and anyone packing for a journey',
+    hook: 'Path puzzles on paper, answers included.',
+    pain: 'You need ten quiet minutes for a class or a waiting room, and the photocopied sheet is worn out.',
+    usual: ['The same old photocopy', 'Puzzle books that are too hard', 'No answer sheet'],
+    promise: 'Choose a size and difficulty, print, and keep the answers.',
+    steps: ['Choose size and difficulty', 'Choose how many to a page', 'Press Print'],
+    proof: FREE,
+    example: { kind: 'schematic', input: 'Size, difficulty, trails to a page', output: 'Printed puzzles and an answer sheet', sampleIn: 'Four 5×5 Easy trails', sampleOut: 'One page of puzzles, one of answers' },
+    howTo: 'How to print path puzzles with answers',
+    cta: 'Print a sheet'
+  },
+  '/games/hard-number-path-puzzles/': {
+    persona: 'Puzzle fans who finish the daily one too quickly',
+    hook: 'Few numbers. Many walls. One answer.',
+    pain: 'The daily puzzle is over before the kettle boils, and the next one is a day away.',
+    usual: ['Waiting for tomorrow', 'Puzzles that need a guess', 'Hard levels behind a payment'],
+    promise: 'Expert trails up to 10×10, as many as you like.',
+    steps: ['Choose Expert', 'Settle the corners first', 'Work from both ends'],
+    proof: FREE,
+    example: { kind: 'schematic', input: 'An 8×8 Expert trail', output: 'The one path that fits', sampleIn: 'A few numbers and a maze of walls', sampleOut: 'A solve by logic alone, no guessing' },
+    howTo: 'How to solve hard path puzzles',
+    cta: 'Try an Expert trail'
   }
 };

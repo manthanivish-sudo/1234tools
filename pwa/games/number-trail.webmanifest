@@ -1,0 +1,41 @@
+{
+  "id": "/games/number-trail/",
+  "name": "Number Trail — 1234Tools",
+  "short_name": "Number Trail",
+  "description": "A number path puzzle: draw one line through every square, in number order. Three new trails a day, 150 levels, free play up to 10×10, badges and streaks. Free, no sign-up.",
+  "start_url": "/games/number-trail/?src=pwa",
+  "scope": "/games/number-trail/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#06080f",
+  "background_color": "#06080f",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "categories": [
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/assets/pwa/i-number-trail.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/i-number-trail-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa/i-number-trail-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

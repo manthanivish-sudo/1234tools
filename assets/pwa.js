@@ -15,8 +15,14 @@
  *     Share -> Add to Home Screen by hand, so all we can do is say so
  *     clearly, with the right words for the browser in front of us.
  *
- * So the offer is dismissible, remembers a refusal for a month, and never
- * reappears once the app is installed.
+ * So the offer is a small card with its own close button (Escape works too),
+ * remembers a refusal for a month, and never reappears once the app is
+ * installed. It never dims or locks the page.
+ *
+ * A page where the card could get in the way (a game being played) sets
+ * data-install-hold on <html>: no card appears while it is there. The events
+ * mvr:install-hold (put the card away, without counting it as a refusal) and
+ * mvr:install-ok (a good moment has come) go with it.
  */
 (function () {
   'use strict';
@@ -141,6 +147,7 @@
 
   function showBanner() {
     if (banner || standalone() || dismissedRecently()) return;
+    if (document.documentElement.hasAttribute('data-install-hold')) return;
 
     /* The cookie choice comes first. Two bars stacked at the bottom of a phone
        is one too many, and consent is the more pressing question of the two,
@@ -158,8 +165,8 @@
       return;
     }
 
-    banner = el('div', 'install-bar');
-    banner.setAttribute('role', 'dialog');
+    banner = el('div', 'install-bar' + (deferred ? ' is-ready' : ''));
+    banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', 'Install this tool');
 
     var icon = document.createElement('img');
@@ -195,6 +202,12 @@
     });
     actions.appendChild(no);
     banner.appendChild(actions);
+
+    var x = el('button', 'install-close', '\u00d7');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', function () { remember(); hide(); });
+    banner.appendChild(x);
 
     document.body.appendChild(banner);
     requestAnimationFrame(function () { banner.classList.add('is-up'); });
@@ -261,6 +274,12 @@
     renderPanel();
     if (used) showBanner();
   });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && banner && !e.defaultPrevented) { remember(); hide(); }
+  });
+  document.addEventListener('mvr:install-hold', hide);
+  document.addEventListener('mvr:install-ok', function () { if (used) showBanner(); else markUsed(); });
 
   window.addEventListener('appinstalled', function () {
     remember();

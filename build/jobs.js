@@ -251,6 +251,7 @@ const JOBS = {
   '/social/reels-resizer/': ['Make', 'Landscape video → 9:16 MP4'],
   '/social/link-in-bio/': ['Make', 'Links → one HTML page'],
   /* games */
+  '/games/number-trail/': ['Make', 'Numbers → one path'],
   '/games/spin-the-wheel/': ['Make', 'Names → a random pick'],
   '/games/team-generator/': ['Make', 'Names → fair teams'],
   '/games/scoreboard/': ['Calculate', 'Points → running scores'],
@@ -532,6 +533,7 @@ const DESCS = {
   '/social/video-to-gif/': 'Trim a clip, crop it square or vertical, add a caption and save a GIF. Size shown before you export.',
   '/social/reels-resizer/': 'Landscape video to a 9:16, 4:5 or 1:1 MP4 over a blurred copy or a colour, with its sound and a title.',
   '/social/link-in-bio/': 'A link-in-bio page as one HTML file: photo, links and icons, eight themes, no scripts or tracking.',
+  '/games/number-trail/': 'A daily path puzzle: one line through every square, in number order. 150 levels, badges and streaks.',
   '/games/spin-the-wheel/': 'Spin a wheel of names, prizes or forfeits on the TV; remove each pick so nobody comes up twice.',
   '/games/team-generator/': 'Split a list of names into fair random teams, balanced by skill or kept apart, ready to show.',
   '/games/scoreboard/': 'Big-screen scores for a quiz night: teams, rounds, a double-points joker and an undo button.',

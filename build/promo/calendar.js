@@ -97,7 +97,7 @@ const WEEK = [['games'], ['problem', 'live'], ['before', 'dev'], ['india'], ['ai
 
 /* The tools people search for most come first in each format's rotation. */
 /* The games' order in the Sunday slot: the nearest festival first (Diwali, Children's Day, Christmas), then the rest by path. */
-const GAMES_LEAD = ['diwali-tambola-caller', 'charades-generator', 'random-group-generator-for-class', 'spin-the-wheel', 'icebreaker-cards', 'quiz-maker',
+const GAMES_LEAD = ['number-trail', 'diwali-tambola-caller', 'charades-generator', 'random-group-generator-for-class', 'spin-the-wheel', 'icebreaker-cards', 'quiz-maker',
   'christmas-quiz-host', 'family-survey-game', 'antakshari', 'quiz-buzzer', 'scoreboard', 'tambola-ticket-generator', 'bingo-card-generator'].map((s) => '/games/' + s + '/');
 /* The live tools' order: quiz night first (Diwali, Christmas), then the class and meeting tools, the rest by path. */
 const LIVE_LEAD = ['quiz-night-with-phones', 'live-quiz-for-classroom', 'live-presentation', 'live-poll', 'word-cloud', 'audience-qa', 'rating-scale',
