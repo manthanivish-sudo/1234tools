@@ -167,11 +167,15 @@ module.exports = function ({ claim, manual, kit: K }) {
     await p.close();
     return [!extra.length, extra.join(' ') || 'none'];
   });
-  claim(CD, 'tip', 'a launch at 09:00 in New York counts down to 09:00 there, and the page shows when that is where you are', 'New York 09:00 on 1 December 2026, seen from London', B, async () => {
-    const p = await fresh(CD + '#name=Launch&date=2026-12-01&time=09:00&tz=America/New_York');
+  claim(CD, 'tip', 'a launch at 09:00 in New York counts down to 09:00 there, and the page shows when that is where you are', 'New York 09:00 on the next 1 December, seen from London', B, async () => {
+    /* the next one still a day or more away: a fixed year passes, and the page then rightly adds that it has */
+    const t = new Date(), y = t.getUTCFullYear() + (Date.UTC(t.getUTCFullYear(), 11, 1, 14) - 86400000 > t.getTime() ? 0 : 1);
+    const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(Date.UTC(y, 11, 1)).getUTCDay()];
+    const p = await fresh(CD + '#name=Launch&date=' + y + '-12-01&time=09:00&tz=America/New_York');
     const s = await p.evaluate(() => document.querySelector('.countdown-sub').textContent);
     await p.close();
-    return [s === 'Tuesday 1 December 2026 at 09:00 (New York time; Tuesday 1 December 2026 at 14:00 where you are)' || s === 'Tuesday, 1 December 2026 at 09:00 (New York time; Tuesday, 1 December 2026 at 14:00 where you are)', s];
+    const want = (comma) => { const d = day + comma + ' 1 December ' + y; return d + ' at 09:00 (New York time; ' + d + ' at 14:00 where you are)'; };
+    return [s === want('') || s === want(','), s];
   });
   claim(CD, 'tip', 'For an anniversary, choose “Time since it” to see the years, months and days as well.', 'since 29 February 2020', B, async () => {
     const p = await fresh(CD + '#name=Wedding&date=2020-02-29&time=00:00&tz=UTC&mode=since');

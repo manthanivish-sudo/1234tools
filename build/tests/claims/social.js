@@ -365,10 +365,14 @@ function drop1({ claim, manual, kit: K }) {
     return [!bad.length, bad.length ? bad[0].slice(0, 120) : 'none'];
   });
   claim(E, 'privacy', 'only the number of decimal places you choose is remembered in this browser.', 'after typing figures and changing decimals, storage holds only the decimals', B, async () => {
+    /* what other pages left in this browser (the cached currency rates can hold any digits) is not this page's doing: only what it adds or changes counts */
+    const q = await K.open(E, { wait: '#er-decimals' });
+    const was = await q.evaluate(() => { localStorage.removeItem('1234tools-social-engagement-rate-v1'); return Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])); });
+    await q.close();
     const p = await K.open(E + '?' + Object.entries(A).map((x) => x.join('=')).join('&'), { wait: '.social-er-card' });
     try {
       await p.select('#er-decimals', '1'); await K.sleep(150);
-      const s = await p.evaluate(() => { const all = Object.keys(localStorage).filter((k) => !/logo/.test(k)).map((k) => [k, localStorage.getItem(k)]); const figures = all.filter((x) => /12400|12,400|9850|14200|\b412\b/.test(x[1])).map((x) => x[0]); return JSON.stringify({ mine: Object.fromEntries(all.filter((x) => /engagement/.test(x[0]))), figures }); });
+      const s = await p.evaluate((was) => { const all = Object.keys(localStorage).filter((k) => !/logo/.test(k) && localStorage.getItem(k) !== was[k]).map((k) => [k, localStorage.getItem(k)]); const figures = all.filter((x) => /12400|12,400|9850|14200|\b412\b/.test(x[1])).map((x) => x[0]); return JSON.stringify({ mine: Object.fromEntries(all.filter((x) => /engagement/.test(x[0]))), figures }); }, was);
       await p.evaluate(() => localStorage.removeItem('1234tools-social-engagement-rate-v1'));
       return [s === JSON.stringify({ mine: { '1234tools-social-engagement-rate-v1': '{"decimals":1}' }, figures: [] }), s];
     } finally { await p.close(); }
